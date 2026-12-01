@@ -53,7 +53,13 @@ window.Notif = (function () {
       } else if (prev && prev.wk !== wk) add(list, '📅', 'Nova setmana: la classificació torna a començar. A per totes!');
       save('snap', { wk, pos }); save('nb_t', Date.now());
       save('list', list.slice(0, KEEP));
-      if (list.length > before) ding();
+      if (list.length > before) {
+        ding();
+        const fresh = list.slice(0, list.length - before);
+        if (window.GRPop) GRPop.show({ key: 'rank-' + fresh[0].id, icon: '📊', title: fresh.length > 1 ? 'Canvis a la classificació' : 'Classificació', list: fresh.slice(0, 4).map(x => [x.icon, x.text]), auto: 9,
+          buttons: [{ label: 'Veure-la', primary: true, fn: () => { if (typeof boardTab !== 'undefined') boardTab = 'comp'; openBoard(); } }, { label: 'D\'acord' }] });
+      }
+      const sb = document.getElementById('screen-board'); if (sb && !sb.classList.contains('hidden') && typeof loadBoard === 'function') loadBoard();
     } catch (e) { /* */ }
     render();
   }
@@ -113,4 +119,53 @@ window.Notif = (function () {
   /* en entrar amb el compte: una consulta de la classificació (si fa més de 10 min de l'última) */
   function onLogin() { render(); listen(); }
   return { open, close, render, onLogin, check: checkBoard };
+})();
+
+/* ================= POP-UP al mig de la pantalla =================
+   urgent: surt encara que l'alumne estigui jugant (invitacions a duel en directe).
+   La resta espera que l'alumne acabi la pregunta/partida en curs. */
+window.GRPop = (function () {
+  const q = []; let cur = null, timer = null;
+  const $ = id => document.getElementById(id);
+  const vis = id => { const e = $(id); return e && !e.classList.contains('hidden'); };
+  function busy() {
+    if (vis('screen-phase1') || vis('screen-phase2') || vis('screen-transition')) return true;
+    if (window.Duel && vis('screen-duel') && (Duel.view === 'live' || Duel.view === 'solo')) return true;
+    if (window.Mini && vis('screen-mini') && Mini.playing && Mini.playing()) return true;
+    return false;
+  }
+  function ensure() {
+    if ($('gr-pop')) return;
+    const d = document.createElement('div'); d.id = 'gr-pop'; d.className = 'hidden fixed inset-0 z-[70] flex items-center justify-center p-4';
+    d.innerHTML = '<div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"></div><div id="gr-pop-card" class="relative w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl" style="background:#fff;animation:grpop .35s cubic-bezier(.2,1.4,.4,1)"></div>';
+    document.body.appendChild(d);
+    const st = document.createElement('style'); st.textContent = '@keyframes grpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} #gr-pop-card *{color:inherit} #gr-pop-card{color:#0E1B5B}';
+    document.head.appendChild(st);
+  }
+  function render(it) {
+    ensure(); cur = it;
+    const E = s => escHTML(s == null ? '' : s);
+    $('gr-pop-card').innerHTML = `<div class="text-6xl mb-2">${it.icon || '🔔'}</div>
+      <h3 class="font-display font-black text-2xl leading-tight" style="color:#0E1B5B">${E(it.title)}</h3>
+      ${it.big ? `<p class="font-display font-black text-4xl my-2" style="color:#2F6BFF">${E(it.big)}</p>` : ''}
+      ${it.text ? `<p class="text-sm mt-2" style="color:#3B4B86">${E(it.text)}</p>` : ''}
+      ${it.list ? `<div class="mt-3 space-y-1.5 text-left">${it.list.map(x => `<div class="flex items-start gap-2 px-3 py-2 rounded-xl text-sm font-bold" style="background:#EEF3FF;color:#0E1B5B"><span>${x[0]}</span><span>${E(x[1])}</span></div>`).join('')}</div>` : ''}
+      ${it.note ? `<p class="text-[11px] mt-2 font-bold" style="color:#E5484D">${E(it.note)}</p>` : ''}
+      ${it.count ? '<div class="h-1.5 rounded-full mt-4 overflow-hidden" style="background:#E3EAFB"><div id="gr-pop-bar" class="h-full rounded-full" style="background:#2F6BFF;width:100%;transition:width 1s linear"></div></div>' : ''}
+      <div class="grid ${it.buttons.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-2 mt-5">${it.buttons.map((b, i) => `<button type="button" data-popb="${i}" class="py-3 rounded-2xl font-display font-black text-base btn-arcade ${b.primary ? 'bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 border-indigo-900 text-white' : ''}" style="${b.primary ? 'color:#fff' : 'background:#F1F5FF;border:2px solid #C9D8F5;color:#0E1B5B'}">${E(b.label)}</button>`).join('')}</div>`;
+    $('gr-pop').classList.remove('hidden');
+    try { playSFX(it.urgent ? 'fanfare' : 'correct'); } catch (e) { /* */ }
+    clearInterval(timer);
+    if (it.count || it.auto) {
+      const total = it.count || it.auto, t0 = Date.now();
+      timer = setInterval(() => { const left = total - (Date.now() - t0) / 1000; const bar = $('gr-pop-bar'); if (bar) bar.style.width = Math.max(0, 100 * left / total) + '%'; if (left <= 0) close(it.onTimeout); }, 250);
+    }
+  }
+  function close(fn) { clearInterval(timer); timer = null; const was = cur; cur = null; const d = $('gr-pop'); if (d) d.classList.add('hidden'); if (fn) { try { fn(was); } catch (e) { console.warn(e); } } setTimeout(flush, 300); }
+  function flush() { if (cur || !q.length) return; const i = q.findIndex(x => x.urgent || !busy()); if (i < 0) return; const it = q.splice(i, 1)[0]; if (it.valid && !it.valid()) return flush(); render(it); }
+  function show(it) { it.buttons = it.buttons || [{ label: 'D\'acord', primary: true }]; if (it.key && (q.some(x => x.key === it.key) || (cur && cur.key === it.key))) return; q.push(it); flush(); }
+  function dismiss(key) { const i = q.findIndex(x => x.key === key); if (i >= 0) q.splice(i, 1); if (cur && cur.key === key) close(); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-popb]'); if (!b || !cur) return; const btn = cur.buttons[+b.dataset.popb]; close(btn && btn.fn); });
+  setInterval(flush, 1500);
+  return { show, dismiss, close, busy, get current() { return cur; } };
 })();

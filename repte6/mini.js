@@ -382,5 +382,5 @@ window.Mini = (function () {
     if (G.id === 'penjat' && /^\p{L}$/u.test(e.key)) hangKey(e.key.toUpperCase());
   });
 
-  return { open, leave() { G = null; S = null; }, _sets: { pairSets, ordSets, clsSets, roscoWords }, _S: () => S, GAMES };
+  return { open, playing: () => !!(G && S && !(document.getElementById('mini-body') || {}).textContent.includes('Tornar a jugar')), leave() { G = null; S = null; }, _sets: { pairSets, ordSets, clsSets, roscoWords }, _S: () => S, GAMES };
 })();

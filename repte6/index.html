@@ -592,6 +592,11 @@
             <div class="glass-panel rounded-3xl p-4 sm:p-6 relative overflow-hidden">
                 <h3 class="font-display font-extrabold text-sm uppercase tracking-wider text-amber-300 mb-3">5 · Nivell</h3>
                 <div id="level-selector" class="grid grid-cols-3 gap-3"></div>
+                <label class="mt-3 flex items-center gap-3 p-3 rounded-2xl bg-white/70 border border-white/60 cursor-pointer">
+                    <input id="opt-notime" type="checkbox" class="w-5 h-5 accent-blue-600" onchange="setNoTime(this.checked)">
+                    <span class="text-2xl">⏱️</span>
+                    <span class="flex-1"><span class="block text-sm font-black text-slate-200">Sense límit de temps</span><span class="block text-[11px] text-slate-400">Per anar amb calma. Val per a tots els modes; els punts són els mateixos (la velocitat mai compta).</span></span>
+                </label>
             </div>
 
             <button onclick="startChallenge()" class="w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 border-indigo-900 text-white font-display font-black text-xl tracking-wide shadow-lg shadow-cyan-500/25 btn-arcade flex items-center justify-center gap-2.5">
@@ -1006,18 +1011,18 @@
         </div>
     </div>
 
-    <script src="q.js?v=23"></script>
-    <script src="content.js?v=23"></script>
-    <script src="flags.js?v=23"></script>
-    <script src="photos.js?v=23"></script>
-    <script src="gen.js?v=23"></script>
-    <script src="gen2.js?v=23"></script>
-    <script src="rosco.js?v=23"></script>
-    <script src="en6.js?v=23"></script>
-    <script src="en6_en.js?v=23"></script>
-    <script src="q_llengues6.js?v=23"></script>
-    <script src="q_mates6.js?v=23"></script>
-    <script src="gr.js?v=23"></script>
+    <script src="q.js?v=24"></script>
+    <script src="content.js?v=24"></script>
+    <script src="flags.js?v=24"></script>
+    <script src="photos.js?v=24"></script>
+    <script src="gen.js?v=24"></script>
+    <script src="gen2.js?v=24"></script>
+    <script src="rosco.js?v=24"></script>
+    <script src="en6.js?v=24"></script>
+    <script src="en6_en.js?v=24"></script>
+    <script src="q_llengues6.js?v=24"></script>
+    <script src="q_mates6.js?v=24"></script>
+    <script src="gr.js?v=24"></script>
     <script>
         /* =========================================================================
            1. BANCO DE DATOS EDUCATIVO - 6È DE PRIMÀRIA (CATALUNYA)
@@ -1205,6 +1210,8 @@
             { id:'mini', icon:'🧩', name:'Minijocs', short:'6 jocs curts', desc:'Sis minijocs curts amb el tema que triïs: Parelles, Penjat, Vertader o fals, Lletres desordenades, Ordena i Classifica. Només compten els encerts.' },
             { id:'repte', icon:'📨', name:'Repte', hidden:true }
         ];
+        let noTime = (() => { try { return localStorage.getItem('egr6_notime') === '1'; } catch (e) { return false; } })();
+        function setNoTime(on) { noTime = !!on; try { localStorage.setItem('egr6_notime', noTime ? '1' : '0'); } catch (e) { /* */ } playSFX('click'); renderModeSelector(); }
         const LEVELS = [
             /* w: pes de cada nivell de pregunta (1 bàsica · 2 mitjana · 3 ampliació) · pref: nivell que es prefereix dels generadors · hard: activa les variants difícils dels generadors */
             { id:'facil', name:'Fàcil', p1Time:20, roscoBase:75, lvl:q => q <= 2, w:{1:4, 2:1, 3:0}, pref:l => l <= 1, hard:false, roscoC:0, desc:'Preguntes bàsiques del llibre' },
@@ -1233,7 +1240,8 @@
                 <input data-team-name="${i}" value="${escHTML(n)}" maxlength="16" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 text-white text-sm font-bold focus:outline-none"></div>`).join('');
             document.getElementById('level-selector').innerHTML = LEVELS.map(l => `
                 <button type="button" data-level="${l.id}" class="p-4 rounded-2xl border-2 flex flex-col items-center gap-1 transition btn-arcade ${selLevelId === l.id ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/15' : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-600'}">
-                    <span class="text-3xl sm:text-4xl">${l.id === 'facil' ? '🌱' : l.id === 'normal' ? '⚡' : '🔥'}</span><span class="font-display font-black text-base sm:text-lg">${l.name}</span><span class="text-[11px] font-bold ${selLevelId === l.id ? 'text-slate-200' : 'text-slate-400'} text-center leading-tight">${l.desc}</span><span class="text-[11px] ${selLevelId === l.id ? 'text-slate-300' : 'text-slate-500'}">${l.p1Time} s per pregunta · Rosco ${l.roscoBase} s</span></button>`).join('');
+                    <span class="text-3xl sm:text-4xl">${l.id === 'facil' ? '🌱' : l.id === 'normal' ? '⚡' : '🔥'}</span><span class="font-display font-black text-base sm:text-lg">${l.name}</span><span class="text-[11px] font-bold ${selLevelId === l.id ? 'text-slate-200' : 'text-slate-400'} text-center leading-tight">${l.desc}</span><span class="text-[11px] ${selLevelId === l.id ? 'text-slate-300' : 'text-slate-500'}">${noTime ? 'Sense límit de temps' : `${l.p1Time} s per pregunta · Rosco ${l.roscoBase} s`}</span></button>`).join('');
+            { const nt = document.getElementById('opt-notime'); if (nt) nt.checked = noTime; }
             document.getElementById('who-title').textContent = selModeId === 'equips' ? '1 · Classe o mestre/a' : '1 · Concursant';
             document.getElementById('input-player-name').placeholder = selModeId === 'equips' ? 'Nom de la classe...' : 'El teu nom...';
         }
@@ -1902,7 +1910,7 @@
             document.getElementById('p1-gold').textContent = game.gold;
             document.getElementById('p1-progress-bar').style.width = `${(num / total) * 100}%`;
             document.getElementById('p1-streak-text').textContent = `${game.p1Streak} seguides`;
-            document.getElementById('p1-bank-seconds').textContent = `${game.timeBank}s`;
+            document.getElementById('p1-bank-seconds').textContent = noTime ? '∞' : `${game.timeBank}s`;
         }
 
         function spawnFloatingBonus(text) {
@@ -1968,8 +1976,8 @@
             game.p1TimeLeft = T;
             const ring = document.getElementById('p1-timer-ring');
             const num = document.getElementById('p1-timer-num');
-            ring.parentElement.parentElement.classList.toggle('hidden', game.mode === 'entrena');
-            if (game.mode === 'entrena') return;
+            ring.parentElement.parentElement.classList.toggle('hidden', game.mode === 'entrena' || noTime);
+            if (game.mode === 'entrena' || noTime) return;
             const circumference = 144.5;
 
             ring.style.strokeDashoffset = '0';
@@ -2052,12 +2060,12 @@
                 if (game.p1Streak % 3 === 0) {
                     bonus += 5;
                     playSFX('streak');
-                    spawnFloatingBonus('+10s 🔥');
-                    fbTitle.textContent = '🔥 Ratxa de 3! +10 segons per al Rosco!';
+                    if (!noTime) spawnFloatingBonus('+10s 🔥');
+                    fbTitle.textContent = noTime ? '🔥 Ratxa de 3! Correcte!' : '🔥 Ratxa de 3! +10 segons per al Rosco!';
                 } else {
                     playSFX('correct');
-                    spawnFloatingBonus('+5s ⏱️');
-                    fbTitle.textContent = '✅ Correcte! +5 segons per al Rosco!';
+                    if (!noTime) spawnFloatingBonus('+5s ⏱️');
+                    fbTitle.textContent = noTime ? '✅ Correcte!' : '✅ Correcte! +5 segons per al Rosco!';
                 }
                 game.timeBank += bonus;
                 fbBar.className = 'mt-5 p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-4';
@@ -2099,7 +2107,7 @@
            ========================================================================= */
         function showTransitionScreen() {
             playSFX('fanfare');
-            document.getElementById('trans-total-seconds').textContent = `${game.timeBank} segons`;
+            document.getElementById('trans-total-seconds').textContent = noTime ? 'sense límit' : `${game.timeBank} segons`;
             document.getElementById('trans-correct').textContent = `${game.p1Correct}/10`;
             document.getElementById('trans-streak').textContent = `${game.p1BestStreak} 🔥`;
             document.getElementById('trans-bonus').textContent = `+${game.timeBank - curLevel().roscoBase}s`;
@@ -2217,6 +2225,17 @@
         function startRoscoTimer() {
             clearInterval(game.roscoTimer);
             const display = document.getElementById('rosco-timer-display');
+            const fin = document.getElementById('rosco-finish');
+            if (fin) fin.remove();
+            if (noTime) {
+                display.textContent = '∞';
+                display.className = 'font-display font-black text-4xl sm:text-6xl text-cyan-400 tabular-nums my-0.5 tracking-tight';
+                const b = document.createElement('button'); b.id = 'rosco-finish'; b.type = 'button';
+                b.className = 'mt-1 px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-slate-700 text-xs font-black hover:border-blue-400';
+                b.textContent = '🏁 Acabar el Rosco'; b.onclick = () => { if (confirm('Vols acabar el Rosco? Les lletres que falten es comptaran com a no respostes.')) endRoscoGame(); };
+                display.insertAdjacentElement('afterend', b);
+                return;
+            }
             display.textContent = game.roscoTimeLeft;
             display.className = 'font-display font-black text-4xl sm:text-6xl text-cyan-400 tabular-nums my-0.5 tracking-tight';
 
@@ -2552,9 +2571,9 @@
             showLanding();
         };
     </script>
-    <script src="duel.js?v=23"></script>
-    <script src="notif.js?v=23"></script>
-    <script src="minidata.js?v=23"></script>
-    <script src="mini.js?v=23"></script>
+    <script src="duel.js?v=24"></script>
+    <script src="notif.js?v=24"></script>
+    <script src="minidata.js?v=24"></script>
+    <script src="mini.js?v=24"></script>
 </body>
 </html>

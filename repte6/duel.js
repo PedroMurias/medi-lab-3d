@@ -20,7 +20,7 @@ window.Duel = (function () {
   const imgOf = r => !r ? null : r.startsWith('p:') ? (window.RQIMG || {})[r.slice(2)] : r.startsWith('f:') ? (window.FLAGS || {})[r.slice(2)] : null;
   const pack = c => ({ q: c.q, o: c.options, a: c.answer, i: c.info || '', c: c.cat, ic: c.icon, l: c.lang || 'ca', r: imgRef(c.img), cr: c.credit || null, lv: c.lvl || 2, fl: c.img && String(c.img).startsWith('data:image/svg') ? 1 : 0 });
   const unpack = p => ({ q: p.q, options: p.o, answer: p.a, info: p.i, cat: p.c, icon: p.ic, lang: p.l, img: imgOf(p.r), credit: p.cr, lvl: p.lv, flag: p.fl });
-  function cfgNow() { const L = curLevel(); return { lvl: L.id, lvlName: L.name, time: L.p1Time + 5, src: activeSources().map(s => s.src.id), label: activeSources().map(s => s.src.short || s.src.name).join(' + ') }; }
+  function cfgNow() { const L = curLevel(); return { lvl: L.id, lvlName: L.name, time: (typeof noTime !== 'undefined' && noTime) ? 0 : L.p1Time + 5, src: activeSources().map(s => s.src.id), label: activeSources().map(s => s.src.short || s.src.name).join(' + ') }; }
   function makeQs() { return buildPhase1Questions(N_Q + 1).map(pack); }
 
   /* ---------- utilitats ---------- */
@@ -71,13 +71,14 @@ window.Duel = (function () {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="p-4 rounded-2xl bg-white/80 border border-white/60">
           <p class="font-display font-black text-white text-lg">⚡ En directe</p><p class="text-xs text-slate-400 mb-3">Tots dos alhora, cadascú amb el seu dispositiu.</p>
-          ${btn('Crear duel', 'create')}
+          ${!a.cls ? '' : loading ? '<p class="text-xs text-slate-400 mb-2">Carregant companys…</p>' : mates.length ? `<p class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">Reta un company ara</p><div class="space-y-1.5 max-h-56 overflow-y-auto pr-1 mb-3">${mates.slice().sort((x, y) => String(x.name).localeCompare(String(y.name))).map(m => `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/40 border border-white/10"><span class="flex-1 text-sm font-bold text-slate-200 truncate">${E(m.name)}</span>${sbtn('⚡ Reptar ara', 'liveinv', `data-uid="${E(m.uid)}" data-name="${E(m.name)}"`)}</div>`).join('')}</div><p class="text-[11px] text-slate-400 mb-2">Li sortirà un avís al mig de la pantalla i jugareu alhora.</p>` : '<p class="text-xs text-slate-400 mb-2">Quan els companys hagin jugat alguna partida, sortiran aquí.</p>'}
+          ${btn('Crear duel amb codi', 'create', 'from-slate-200 to-slate-300 border-slate-400 text-slate-700')}
           <div class="flex gap-2 mt-3"><input id="duel-code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODI" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-cyan-400 text-white font-display font-black text-lg tracking-[.3em] text-center uppercase focus:outline-none">${sbtn('Unir-me', 'joincode')}</div>
           <p id="duel-err" class="text-xs text-rose-400 font-bold mt-2"></p>
           ${online.length ? `<p class="text-[11px] font-bold uppercase text-slate-400 mt-3 mb-1">Ara mateix a Duels</p><div class="flex flex-wrap gap-1.5">${online.slice(0, 12).map(m => `<span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-400/40 text-[11px] font-bold text-slate-200">🟢 ${E(first(m.name))}</span>`).join('')}</div>` : ''}
         </div>
         <div class="p-4 rounded-2xl bg-white/80 border border-white/60">
-          <p class="font-display font-black text-white text-lg">📨 Repte</p><p class="text-xs text-slate-400 mb-3">Tu jugues ara; el company, quan pugui (3 dies).</p>
+          <p class="font-display font-black text-white text-lg">📨 Repte per a més tard</p><p class="text-xs text-slate-400 mb-3">Si el company no és connectat: tu jugues ara i ell quan pugui (3 dies).</p>
           ${!a.cls ? '<p class="text-xs text-slate-400">Els reptes són entre companys de classe.</p>' : loading ? '<p class="text-xs text-slate-400">Carregant companys…</p>' :
             accepting.length ? `<div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">${accepting.map(m => { const busy = pendSent.some(x => x.toUid === m.uid); return `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/40 border border-white/10"><span class="flex-1 text-sm font-bold text-slate-200 truncate">${E(m.name)}</span>${busy ? '<span class="text-[11px] text-slate-400">pendent</span>' : sbtn('Reptar', 'chsend', `data-uid="${E(m.uid)}"`)}</div>`; }).join('')}</div>` : '<p class="text-xs text-slate-400">Encara cap company accepta reptes. Digues-los que activin l\'interruptor de sota!</p>'}
           <p class="text-[11px] text-slate-400 mt-2">${pendSent.length}/${MAX_SENT} reptes enviats pendents</p>
@@ -89,7 +90,10 @@ window.Duel = (function () {
   function err(m) { const e = $('duel-err'); if (e) e.textContent = m || ''; }
 
   /* =================== EN DIRECTE =================== */
+  let lobbyAt = 0, lobbyTick = null; const INV_WAIT = 60;
   async function create(invUid, invName) {
+    lobbyAt = Date.now(); clearInterval(lobbyTick);
+    if (invUid) lobbyTick = setInterval(() => { if (view === 'live' && D && D.st === 'lobby') renderLobby(); else { clearInterval(lobbyTick); lobbyTick = null; } }, 1000);
     try {
       const qs = makeQs(), cfg = cfgNow();
       const code = await GR.duelCreate({ qs, n: N_Q, cfg, av: av(), invUid: invUid || null, invName: invName || '' });
@@ -137,7 +141,9 @@ window.Duel = (function () {
     const online = mates.filter(m => m.seen && now - m.seen < 3 * 60e3);
     el().innerHTML = card(head('Duel en directe', `${E(D.cfg.label)} · ${E(D.cfg.lvlName)} · ${D.n} preguntes`) + (isHost ? `
       <div class="text-center p-5 rounded-3xl mj-w border-2 border-blue-200 mb-4"><p class="text-xs font-bold uppercase tracking-widest text-slate-400">Codi del duel</p><p class="font-display font-black text-6xl tracking-[.25em] text-white leading-none mt-1">${E(D.code)}</p><p class="text-xs text-slate-400 mt-2">El rival l'escriu a «Duel → Unir-me».</p></div>
-      ${D.invUid ? `<p class="text-center text-sm font-bold text-blue-300 mb-3">📨 Has convidat ${E(first(D.invName))}. Esperant que accepti…</p>` : ''}
+      ${D.invUid ? (() => { const left = Math.max(0, INV_WAIT - Math.round((Date.now() - lobbyAt) / 1000)); const m = mates.find(x => x.uid === D.invUid) || {};
+        return left > 0 ? `<div class="text-center p-4 rounded-2xl bg-blue-500/10 border-2 border-blue-400 mb-3"><p class="font-display font-black text-white text-lg">⏳ Esperant ${E(first(D.invName))}…</p><p class="text-xs text-slate-400">Li ha sortit l'avís a la pantalla. ${left} s</p><div class="h-1.5 rounded-full bg-slate-800 overflow-hidden mt-2"><div class="h-full bg-blue-500" style="width:${100 * left / INV_WAIT}%"></div></div></div>`
+          : `<div class="text-center p-4 rounded-2xl bg-amber-400/10 border-2 border-amber-400 mb-3"><p class="font-display font-black text-white">${E(first(D.invName))} no respon</p><p class="text-xs text-slate-400 mb-3">Potser no té el joc obert ara mateix.</p><div class="flex flex-wrap justify-center gap-2">${m.acceptCh ? sbtn('📨 Envia-li un repte', 'tochal', `data-uid="${E(D.invUid)}"`) : ''}${sbtn('🔁 Torna-ho a provar', 'reinv', `data-uid="${E(D.invUid)}" data-name="${E(D.invName)}"`)}</div></div>`; })() : ''}
       ${online.length ? `<p class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">O convida algú que és ara a Duels</p><div class="space-y-1.5 mb-3">${online.map(m => `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/70 border border-white/60"><span class="text-emerald-500">●</span><span class="flex-1 text-sm font-bold text-slate-200">${E(m.name)}</span>${D.invUid === m.uid ? '<span class="text-[11px] text-blue-300 font-bold">convidat</span>' : sbtn('Convidar', 'invite', `data-uid="${E(m.uid)}" data-name="${E(m.name)}"`)}</div>`).join('')}</div>` : '<p class="text-xs text-slate-400 text-center mb-3">Ara mateix no hi ha cap company a Duels: digues-li el codi.</p>'}
       <div class="flex items-center justify-center gap-2 text-slate-400 text-sm"><span class="animate-pulse">⏳</span> Esperant rival…</div>` : `<p class="text-center text-slate-400 py-6">Entrant al duel…</p>`) + `<div class="mt-4">${btn('Cancel·lar', 'cancel', 'from-slate-200 to-slate-300 border-slate-400 text-slate-700')}</div>`);
   }
@@ -176,10 +182,10 @@ window.Duel = (function () {
     if (mode === 'ask') {
       if (qStart === 0 || qStart.idx !== idx) qStart = { idx, t: Date.now() };
       stopTimers();
-      const T = D.cfg.time || 20;
+      const T = D.cfg.time == null ? 20 : D.cfg.time;
       const upd = () => { const left = Math.max(0, T - (Date.now() - qStart.t) / 1000); const s = $('d-time'), bar = $('d-bar'); if (s) s.textContent = Math.ceil(left) + 's'; if (bar) bar.style.width = (100 * left / T) + '%'; if (left <= 0) { stopTimers(); answer(-1); } };
       el().innerHTML = hud(idx, N) + '<div class="h-3"></div>' + qCard(c, idx, 'ask', null, null, T, first(opName())) + quitRow();
-      upd(); tick = setInterval(upd, 250);
+      if (T) { upd(); tick = setInterval(upd, 250); }
       if (c.lang && typeof speak === 'function') speak(c.q, c.lang);
       return;
     }
@@ -258,13 +264,13 @@ window.Duel = (function () {
   function soloAsk() {
     const idx = solo.a.length;
     if (idx >= solo.qs.length) return soloEnd();
-    const c = unpack(solo.qs[idx]), T = solo.cfg.time || 20;
+    const c = unpack(solo.qs[idx]), T = solo.cfg.time == null ? 20 : solo.cfg.time;
     qStart = { idx, t: Date.now() };
     const opN = solo.kind === 'send' ? first(solo.to.name) : first(solo.chal.fromName);
     el().innerHTML = soloHud(idx) + '<div class="h-3"></div>' + qCard(c, idx, 'ask', null, null, T, opN) + quitRow();
     stopTimers();
     const upd = () => { const left = Math.max(0, T - (Date.now() - qStart.t) / 1000); const s = $('d-time'), bar = $('d-bar'); if (s) s.textContent = Math.ceil(left) + 's'; if (bar) bar.style.width = (100 * left / T) + '%'; if (left <= 0) { stopTimers(); soloAnswer(-1); } };
-    upd(); tick = setInterval(upd, 250);
+    if (T) { upd(); tick = setInterval(upd, 250); }
   }
   function soloAnswer(i) {
     stopTimers(); const idx = solo.a.length; solo.a.push(i);
@@ -300,6 +306,42 @@ window.Duel = (function () {
   }
   function alertMsg(m) { const e = $('duel-err'); if (e) e.textContent = m; else alert(m); }
 
+  /* =================== pop-ups =================== */
+  const seenKey = () => 'egr6_popseen_' + (acc() ? acc().uid : 'x');
+  const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey())) || []); } catch (e) { return new Set(); } };
+  function markSeen(k) { const s = seenSet(); s.add(k); try { localStorage.setItem(seenKey(), JSON.stringify([...s].slice(-200))); } catch (e) { /* */ } }
+  function popInvite(i) {
+    if (!window.GRPop || seenSet().has('inv-' + i.code)) return;
+    markSeen('inv-' + i.code);
+    GRPop.show({ key: 'inv-' + i.code, urgent: true, icon: '⚔️', title: `${first(i.hostName)} et repta a un duel!`, text: `En directe · ${i.cfg.label} · ${i.cfg.lvlName}`, count: 45,
+      note: GRPop.busy() ? 'Si acceptes, deixaràs la partida que estàs jugant.' : '',
+      valid: () => invites.some(x => x.code === i.code),
+      buttons: [{ label: '⚔️ Acceptar', primary: true, fn: () => acceptInvite(i.code) }, { label: 'Ara no' }] });
+  }
+  function acceptInvite(code) {
+    if (window.Mini) Mini.leave(); leave();
+    try { clearInterval(game.p1Timer); clearInterval(game.roscoTimer); game.roscoActive = false; if (typeof resetFullApp === 'function') resetFullApp(); } catch (e) { /* */ }
+    open().then(() => join(code));
+  }
+  let chalInit = false;
+  function popChal(c) {
+    if (!window.GRPop) return;
+    const now = Date.now(), s = seenSet();
+    c.got.filter(x => x.st === 'pending' && x.exp > now && !s.has('chg-' + x.id)).forEach(x => {
+      markSeen('chg-' + x.id);
+      GRPop.show({ key: 'chg-' + x.id, icon: '📨', title: `${first(x.fromName)} t'ha reptat!`, text: `${x.cfg.label} · ${x.cfg.lvlName} · ${x.qs.length} preguntes. Ja ha jugat la seva partida: a veure si el guanyes!`,
+        valid: () => CH.got.some(y => y.id === x.id && y.st === 'pending'),
+        buttons: [{ label: '▶ Jugar ara', primary: true, fn: () => { open().then(() => chalAnswer(x.id)); } }, { label: 'Més tard' }] });
+    });
+    c.sent.filter(x => x.st === 'done' && !x.seenFrom && !s.has('chd-' + x.id)).forEach(x => {
+      markSeen('chd-' + x.id); const r = resOf(x.okFrom, x.okTo);
+      GRPop.show({ key: 'chd-' + x.id, icon: RES_ICO[r], title: `${first(x.toName)} ha jugat el teu repte`, big: `${x.okFrom} – ${x.okTo}`, text: RES_TXT[r] + (BONUS[r] ? ` +${BONUS[r]} punts` : ''),
+        buttons: [{ label: 'Veure', primary: true, fn: () => { open().then(() => chalSee(x.id)); } }, { label: 'D\'acord', fn: () => { open().then(() => chalSee(x.id)); } }] });
+    });
+    c.sent.filter(x => x.st === 'rejected' && !s.has('chr-' + x.id)).forEach(x => { markSeen('chr-' + x.id); if (chalInit) GRPop.show({ key: 'chr-' + x.id, icon: '🙅', title: `${first(x.toName)} no ha acceptat el repte`, text: 'Prova-ho amb un altre company!', auto: 6 }); });
+    chalInit = true;
+  }
+
   /* =================== invitacions i avisos =================== */
   let unsubCh = null, starting = false;
   const hubVisible = () => view === 'hub' && $('screen-duel') && !$('screen-duel').classList.contains('hidden');
@@ -307,8 +349,14 @@ window.Duel = (function () {
     if (starting || unsubInv || !acc() || acc().teacher || !GR.available()) return;
     starting = true;
     try {
-      unsubInv = await GR.watchInvites(list => { const had = invites.length; invites = list; if (list.length > had) playSFX('correct'); if (hubVisible()) renderHub(false); badge(); });
-      unsubCh = await GR.watchChal(c => { CH = c; if (hubVisible()) renderHub(false); badge(); });
+      unsubInv = await GR.watchInvites(list => {
+        const codes = new Set(list.map(i => i.code));
+        invites.forEach(i => { if (!codes.has(i.code) && window.GRPop) GRPop.dismiss('inv-' + i.code); });
+        invites = list;
+        list.forEach(popInvite);
+        if (hubVisible()) renderHub(false); badge();
+      });
+      unsubCh = await GR.watchChal(c => { CH = c; popChal(c); if (hubVisible()) renderHub(false); badge(); });
     } catch (e) { /* */ }
     starting = false;
   }
@@ -321,6 +369,7 @@ window.Duel = (function () {
   }
   async function refresh() { if (!acc() || acc().teacher || !GR.available()) return; await startInvites(); if (!unsubCh) { try { CH = await GR.chalList(); } catch (e) { /* */ } } badge(); }
   function leave() {
+    clearInterval(lobbyTick); lobbyTick = null;
     if (view === 'live' && D && (D.st === 'play' || D.st === 'lobby')) GR.duelSet(D.code, D.st === 'lobby' ? { st: 'done' } : { st: 'gone', goneUid: acc().uid }).catch(() => {});
     stopAll(); view = 'hub'; solo = null;
   }
@@ -341,6 +390,9 @@ window.Duel = (function () {
     else if (act === 'hub') { leave(); open(); }
     else if (act === 'rematch') { const op = me === 'H' ? { uid: D.guestUid, name: D.guestName } : { uid: D.hostUid, name: D.hostName }; leave(); create(op.uid, op.name); }
     else if (act === 'chsend') chalSend(b.dataset.uid);
+    else if (act === 'liveinv') { create(b.dataset.uid, b.dataset.name); }
+    else if (act === 'reinv') { const u = b.dataset.uid, n = b.dataset.name; leave(); create(u, n); }
+    else if (act === 'tochal') { const u = b.dataset.uid; leave(); view = 'hub'; chalSend(u); }
     else if (act === 'chplay') chalAnswer(b.dataset.id);
     else if (act === 'chno') { GR.chalSet(b.dataset.id, { st: 'rejected', tTo: Date.now() }).then(open).catch(() => {}); }
     else if (act === 'chsee') chalSee(b.dataset.id);
