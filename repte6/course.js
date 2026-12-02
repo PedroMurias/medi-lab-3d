@@ -139,6 +139,7 @@ window.Course = (function () {
     const chip = $('hdr-course');
     if (chip) { chip.innerHTML = `${busy ? '⏳ ' : ''}${E(long)}${can ? ' <span class="opacity-70">▾</span>' : ''}`; chip.style.cssText = `background:${bg};color:${fg};border:1.5px solid ${bd}`; chip.disabled = !can; chip.classList.toggle('cursor-pointer', can); }
     const logo = $('hdr-logo-txt'); if (logo) logo.textContent = sh.replace(' ESO', '');
+    document.querySelectorAll('[data-course-logo]').forEach(x => { x.textContent = sh; x.style.fontSize = sh.length > 3 ? '1rem' : ''; });
     const ban = $('course-banner');
     if (ban) ban.innerHTML = `<div class="flex items-center gap-3 p-3 sm:p-4 rounded-2xl border-2" style="background:${bg};border-color:${bd}"><span class="text-3xl">📚</span><div class="flex-1 min-w-0"><p class="font-display font-black text-base sm:text-lg leading-tight" style="color:${fg}">Estàs jugant a ${E(long)}</p><p class="text-[11px] sm:text-xs" style="color:${fg};opacity:.8">${locked() ? `El curs de la teva classe${acc().clsName ? ' (' + E(acc().clsName) + ')' : ''}` : 'Assignatures, unitats i blocs d\'aquest curs'}</p></div>${can ? `<button type="button" onclick="Course.pick()" class="px-3 py-2 rounded-xl text-xs font-black shrink-0" style="background:#fff;color:${fg};border:1.5px solid ${bd}">Canviar</button>` : ''}</div>`;
   }
