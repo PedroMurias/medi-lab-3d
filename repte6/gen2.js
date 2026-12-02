@@ -37,7 +37,7 @@ GEN['en-comp']=h=>{
 /* ---------- ENGLISH · tenses ---------- */
 const beOf=p=>p==='1'?'am':p==='3'?'is':'are';
 GEN['en-tense']=h=>{
- const v=pickA(window.VERBS_EN), [S0,p]=pickA(window.SUBJ_EN), C=v[5], k=window.GENQ.level==='facil'?R(0,1):h?pickA([2,3,4,5,6,5,6]):R(0,4);
+ const v=pickA(window.VERBS_EN), [S0,p]=pickA(window.SUBJ_EN), C=v[5], k=(window.GENQ.course||6)<=4?R(0,1):window.GENQ.level==='facil'?R(0,1):h?pickA([2,3,4,5,6,5,6]):R(0,4);
  const S=S0, s=(S0==='I'||S0==='Anna and Pau')?S0:S0.toLowerCase();
  const third=p==='3', base=v[0], s3=v[1], ing=v[2], past=v[3], be=beOf(p);
  const reg=past===base+'ed'||past===base+'d'||past===base.slice(0,-1)+'ied'||past===base+base.slice(-1)+'ed';

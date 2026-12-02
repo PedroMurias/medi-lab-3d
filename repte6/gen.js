@@ -31,6 +31,8 @@ function pickCountry(h,tops,needCap){ const all=window.COUNTRIES.filter(c=>tops.
   const easyMode=window.GENQ.level==='facil';
   let pool=easyMode?all.filter(c=>tier(c)===1):h?all.filter(c=>tier(c)>=2):all.filter(c=>tier(c)<=2);
   if(h){ const hard=pool.filter(c=>tier(c)===3); if(hard.length&&Math.random()<0.7) pool=hard; }
+  const C=window.GENQ.course||6; // cursos petits: només països molt coneguts
+  if(C<=3){ const t1=all.filter(c=>tier(c)===1); if(t1.length) return pickA(t1); } else if(C<=5){ const t2=pool.filter(c=>tier(c)<=2); if(t2.length) pool=t2; }
   return pickA(pool.length?pool:all); }
 /* Fàcil: opcions d'altres continents (noms ben diferents) · Normal: mateix continent · Difícil: banderes semblants primer */
 function flagDistractors(c,h){ const same=shuffle(window.COUNTRIES.filter(x=>x!==c&&x[3]===c[3])), rest=shuffle(window.COUNTRIES.filter(x=>x!==c&&x[3]!==c[3]));
@@ -80,9 +82,9 @@ const GEN={
    const a=R(3,9),b=a+R(2,8);return numQ(`Un rectangle fa ${a} cm d'ample i ${b} cm de llarg. Quin és el seu perímetre? (en cm)`,2*(a+b),[a*b,a+b,2*a+b,4*(a+b)],`Perímetre = 2 × (${a} + ${b}) = ${2*(a+b)} cm.`,3)}
   if(EZ||R(0,1)){const a=R(3,15),b=R(3,12);return numQ(`Quina és l'àrea d'un rectangle de ${a} cm per ${b} cm? (en cm²)`,a*b,[2*(a+b),a+b,a*b+a,a*b-b],`Àrea del rectangle = base × altura = ${a} × ${b}.`,2)}
   const b=R(2,10)*2,hh=R(3,12);return numQ(`Quina és l'àrea d'un triangle de base ${b} cm i altura ${hh} cm? (en cm²)`,b*hh/2,[b*hh,b+hh,b*hh/2+b,(b+hh)*2],`Àrea = base × altura : 2 = ${b} × ${hh} : 2.`,3)},
- 'en-irr':h=>{ const lv=window.GENQ.level, IR=window.IRREG, ti=i=>i<20?1:i<34?2:3; // els 20 primers verbs són els més freqüents, els últims els més difícils
+ 'en-irr':h=>{ const lv=window.GENQ.level, C=window.GENQ.course||6, IR=C<=4?window.IRREG.slice(0,20):C===5?window.IRREG.slice(0,35):window.IRREG, ti=i=>i<20?1:i<34?2:3; // 4t: els 20 bàsics · 5è: 35 · 6è i ESO: tots
   let pool=lv==='facil'?IR.filter((x,i)=>ti(i)===1):h?IR.filter((x,i)=>ti(i)>=2&&(ti(i)===3||Math.random()<0.4)):IR.filter((x,i)=>ti(i)<=2); if(!pool.length) pool=IR;
-  const v=pickA(pool),others=shuffle(IR.filter(x=>x!==v)).slice(0,3),t=lv==='facil'?0:h?R(1,2):R(0,1);
+  const v=pickA(pool),others=shuffle(IR.filter(x=>x!==v)).slice(0,3),t=C<=5?0:C>=7?R(0,2):lv==='facil'?0:h?R(1,2):R(0,1);
   if(t===0) return {q:`What is the past simple of «${v[0]}»?`,o:[v[1],v[0]+(v[0].endsWith('e')?'d':'ed'),others[0][1],others[1][1]],e:`${v[0]} – ${v[1]} – ${v[2]}.`,l:1};
   if(t===1) return {q:`What is the past participle of «${v[0]}»?`,o:[v[2],v[0]+(v[0].endsWith('e')?'d':'ed'),others[0][2],others[1][2]],e:`${v[0]} – ${v[1]} – ${v[2]}.`,l:2};
   const uq=a=>{const o=[],s=new Set();for(const x of a){if(x&&!s.has(x)){s.add(x);o.push(x)}if(o.length>=4)break}return o};

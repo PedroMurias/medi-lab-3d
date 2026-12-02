@@ -18,7 +18,8 @@ window.Mini = (function () {
     en: { t: 'True', f: 'False', prop: 'Suggested answer', check: 'Check', next: 'Next', ok: 'Correct!', ko: 'Not quite', was: 'It was', clue: 'Clue', lives: 'Lives', ord: 'Tap the items in the right order', cls: 'Tap a word, then its box', mem: 'Flip two cards and find the pairs', col: 'Tap one item in each column to match them', hang: 'Guess the word letter by letter', scr: 'Tap the letters in the right order', alpha: 'Put them in alphabetical order', small: 'Order from smallest to biggest', sent: 'Put the words in order to make the sentence', tries: 'Tries', clear: 'Clear', right: 'The right order' }
   };
   const T = (lang, k) => (TX[lang] || TX.ca)[k];
-  const LANG_OF = { medi: 'ca', ca: 'ca', ma: 'ca', cap: 'ca', es: 'es', en: 'en', irr: 'en' };
+  const LANG_OF = { medi: 'ca', ca: 'ca', ma: 'ca', cap: 'ca', bi: 'ca', hi: 'ca', es: 'es', en: 'en', irr: 'en' };
+  const C = () => (window.curCourse ? window.curCourse() : 6);
   const LBL = { medi: '🌿 Medi', ca: '📚 Català', es: '📖 Castellano', ma: '🧮 Mates', en: '🇬🇧 English', irr: '🇬🇧 English', cap: '🌍 Món', flag: '🏳️ Banderes', world: '🌍 World', gram: '🇬🇧 English', conj: '📝 Conjugació', mental: '🧮 Mates' };
 
   /* ---------- selecció actual ---------- */
@@ -35,7 +36,7 @@ window.Mini = (function () {
   function roscoWords(filter) {
     const keys = new Set(); sel().forEach(({ src }) => (src.rosco || []).forEach(k => keys.add(k)));
     const L = curLevel(), lvOf = r => (window.ROSCO_LVL || {})[r[0] + '|' + r[5]] || 2;
-    return (window.ROSCO_BANK || []).filter(r => keys.has(r[2]) && filter(r[5])).map(r => ({ w: r[5], clue: r[3], lang: LANG_OF[r[2]] || 'ca', lbl: LBL[r[2]] || r[2], k: Math.random() * ((L.w[lvOf(r)] || 0) + 0.15) })).sort((a, b) => b.k - a.k);
+    return (window.ROSCO_BANK || []).filter(r => keys.has(r[2]) && filter(r[5])).map(r => ({ w: r[5], clue: r[3], lang: r[6] || LANG_OF[r[2]] || 'ca', lbl: LBL[r[2]] || (typeof ROSCO_LABEL !== 'undefined' && ROSCO_LABEL[r[2]]) || r[2], k: Math.random() * ((L.w[lvOf(r)] || 0) + 0.15) })).sort((a, b) => b.k - a.k);
   }
   const letters = w => [...w].filter(ch => /\p{L}/u.test(ch));
   const okHang = w => !/\d/.test(w) && letters(w).length >= 3 && w.length <= 18;
@@ -45,9 +46,12 @@ window.Mini = (function () {
   function pairSets() {
     const S = [];
     const add = (title, lang, lbl, pairs, opt = {}) => { if (pairs.length >= 4) S.push({ title, lang, lbl, pairs, ...opt }); };
+    sel().forEach(({ src, t }) => { if (src.mini && src.mini.pairs) src.mini.pairs(t).forEach(x => add(x.title, x.lang, x.lbl, x.pairs, { col: x.col })); });
+    const easyC = list => C() <= 3 ? list.filter(c => ((window.FLAG_TIER || {})[c[2]] || 2) === 1) : list;
+    if (has('flag')) { const cs = easyC(countries()); add('Uneix cada bandera amb el seu país', 'ca', LBL.flag, cs.map(c => [{ img: window.FLAGS[c[2]], flag: 1 }, c[0]])); }
+    if (has('cap')) add('Uneix cada país amb la seva capital', 'ca', LBL.cap, easyC(countries()).filter(c => c[1]).map(c => [c[0], c[1]]));
+    if (C() !== 6) return S;
     const tm = T_OF('medi'); if (tm) tm.forEach(u => { const d = (window.MINI_DEF || {})[u]; if (d) add('Uneix cada concepte amb la seva definició', 'ca', LBL.medi, d, { col: 1 }); });
-    if (has('flag')) { const cs = countries(); add('Uneix cada bandera amb el seu país', 'ca', LBL.flag, cs.map(c => [{ img: window.FLAGS[c[2]], flag: 1 }, c[0]])); }
-    if (has('cap')) add('Uneix cada país amb la seva capital', 'ca', LBL.cap, countries().filter(c => c[1]).map(c => [c[0], c[1]]));
     if (has('irr') || anyT('en', ['en-irr'])) add('Match each verb with its past simple', 'en', LBL.en, (window.IRREG || []).map(v => [v[0], v[1]]));
     if (has('world') || anyT('en', ['en-world'])) { const ec = window.EN_COUNTRY || {}; add('Match each country with its nationality', 'en', LBL.en, countries().filter(c => ec[c[2]]).map(c => [ec[c[2]][0], ec[c[2]][1]])); }
     if ((has('gram') && T_OF('gram').has('en-comp')) || anyT('en', ['en-comp'])) add('Match each adjective with its comparative', 'en', LBL.en, (window.ADJ || []).map(a => [a[0], a[1]]));
@@ -64,6 +68,7 @@ window.Mini = (function () {
   /* -- ordena -- */
   function ordSets() {
     const S = [], n = L3(4, 5, 6);
+    sel().forEach(({ src, t }) => { if (src.mini && src.mini.ord) src.mini.ord(t).forEach(mk => S.push(mk)); });
     const tm = T_OF('medi');
     if (tm && tm.has('u7')) S.push(() => { const gap = L3(40, 12, 1), ev = sh(window.MINI_EVENTS || []), out = []; for (const e of ev) { if (out.every(o => Math.abs(o[0] - e[0]) >= gap)) out.push(e); if (out.length === n) break; } out.sort((a, b) => a[0] - b[0]); return { title: 'Ordena de més antic a més recent', lang: 'ca', lbl: LBL.medi, items: out.map(e => e[1]), extra: out.map(e => e[0]) }; });
     if (tm) (window.MINI_SEQ || []).filter(s => tm.has(s[0])).forEach(s => S.push(() => { let idx = s[2].map((_, i) => i); if (idx.length > n) idx = sh(idx).slice(0, n).sort((a, b) => a - b); return { title: s[1], lang: 'ca', lbl: LBL.medi, items: idx.map(i => s[2][i]) }; }));
@@ -71,15 +76,16 @@ window.Mini = (function () {
     if (tma && ['ma-dec', 'ma-perc'].some(k => tma.has(k))) S.push(() => { const set = new Set(); const base = R(0, 4); while (set.size < n) set.add(li() === 2 ? Math.round((base + R(0, 99) / 100) * 100) / 100 : li() === 1 ? R(1, 99) / 10 : R(1, 20) / 2); const v = [...set].sort((a, b) => a - b); return { title: T('ca', 'small'), lang: 'ca', lbl: LBL.ma, items: v.map(nf) }; });
     if (tma && tma.has('ma-frac')) S.push(() => { const out = [], seen = new Set(); const den = R(5, 12); let guard = 0; while (out.length < n && guard++ < 200) { const d = li() === 0 ? den : R(2, 12), nu = R(1, li() === 2 ? 2 * d : d - 1); const v = nu / d; const k = Math.round(v * 1e6); if (seen.has(k)) continue; seen.add(k); out.push([nu, d, v]); } out.sort((a, b) => a[2] - b[2]); return { title: T('ca', 'small'), lang: 'ca', lbl: LBL.ma, items: out.map(f => `${f[0]}/${f[1]}`) }; });
     if ((tma && ['ma-num', 'ma-calc', 'ma-div'].some(k => tma.has(k))) || has('mental')) S.push(() => { const set = new Set(); while (set.size < n) set.add(li() === 2 ? R(-60, 60) : li() === 1 ? R(100, 9999) : R(1, 99)); const v = [...set].sort((a, b) => a - b); return { title: T('ca', 'small'), lang: 'ca', lbl: LBL.ma, items: v.map(x => x.toLocaleString('ca-ES')) }; });
-    if (has('en') || has('gram') || has('irr') || has('world')) S.push(() => { const maxW = L3(5, 7, 12), minW = L3(3, 5, 7); let pool = (window.MINI_EN_SENT || []).filter(s => { const k = s.split(' ').length; return k >= minW && k <= maxW; }); if (!pool.length) pool = window.MINI_EN_SENT; const s = pick(pool), w = s.split(' '); if (w[0] !== 'I' && !/^I'/.test(w[0])) w[0] = w[0][0].toLowerCase() + w[0].slice(1); return { title: T('en', 'sent'), lang: 'en', lbl: LBL.en, items: w, sentence: s }; });
-    ['ca', 'es'].forEach(lg => { if (!T_OF(lg)) return; S.push(() => { const words = [...new Set((window.ROSCO_BANK || []).filter(r => r[2] === lg && /^\p{L}+$/u.test(r[5])).map(r => r[5].toLowerCase()))]; let pool = words; if (li() === 2) { const by = {}; words.forEach(w => { (by[w[0]] = by[w[0]] || []).push(w); }); const big = Object.values(by).filter(a => a.length >= n); if (big.length) pool = pick(big); } const out = sh(pool).slice(0, n).sort((a, b) => a.localeCompare(b, lg, { sensitivity: 'base' })); return { title: T(lg, 'alpha'), lang: lg, lbl: LBL[lg], items: out }; }); });
+    if (C() === 6 && (has('en') || has('gram') || has('irr') || has('world'))) S.push(() => { const maxW = L3(5, 7, 12), minW = L3(3, 5, 7); let pool = (window.MINI_EN_SENT || []).filter(s => { const k = s.split(' ').length; return k >= minW && k <= maxW; }); if (!pool.length) pool = window.MINI_EN_SENT; const s = pick(pool), w = s.split(' '); if (w[0] !== 'I' && !/^I'/.test(w[0])) w[0] = w[0][0].toLowerCase() + w[0].slice(1); return { title: T('en', 'sent'), lang: 'en', lbl: LBL.en, items: w, sentence: s }; });
+    ['ca', 'es'].forEach(lg => { if (!T_OF(lg) || C() < 3) return; S.push(() => { const words = [...new Set((window.ROSCO_BANK || []).filter(r => r[2] === lg && /^\p{L}+$/u.test(r[5])).map(r => r[5].toLowerCase()))]; let pool = words; if (li() === 2) { const by = {}; words.forEach(w => { (by[w[0]] = by[w[0]] || []).push(w); }); const big = Object.values(by).filter(a => a.length >= n); if (big.length) pool = pick(big); } const out = sh(pool).slice(0, n).sort((a, b) => a.localeCompare(b, lg, { sensitivity: 'base' })); return { title: T(lg, 'alpha'), lang: lg, lbl: LBL[lg], items: out }; }); });
     return S;
   }
 
   /* -- classifica -- */
   function clsSets() {
     const S = [];
-    const fixed = (window.MINI_CLS || []).filter(s => { const t = T_OF(s[0]); if (!t) return false; return s[1] === '*' || t.has(s[1]); });
+    sel().forEach(({ src, t }) => { if (src.mini && src.mini.cls) src.mini.cls(t).forEach(mk => S.push(mk)); });
+    const fixed = (window.MINI_CLS || []).filter(s => { const t = T_OF(s[0]); if (!t) return false; return s[1] === '*' ? C() >= 4 : C() === 6 && t.has(s[1]); });
     fixed.forEach(s => S.push(() => ({ title: s[2], lang: LANG_OF[s[0]] || 'ca', lbl: LBL[s[0]], boxes: s[3], items: s[4] })));
     const tma = T_OF('ma');
     if ((tma && ['ma-num', 'ma-div', 'ma-calc'].some(k => tma.has(k))) || has('mental')) S.push(() => { const it = []; const seen = new Set(); while (it.length < 12) { const x = R(10, li() === 2 ? 9999 : 999); if (seen.has(x)) continue; seen.add(x); it.push([x.toLocaleString('ca-ES'), x % 2 ? 1 : 0]); } return { title: 'Parell o senar?', lang: 'ca', lbl: LBL.ma, boxes: ['Parell', 'Senar'], items: it }; });
@@ -90,12 +96,12 @@ window.Mini = (function () {
     if (tma && tma.has('ma-geo')) S.push(() => { const it = [['90°', 1]]; const seen = new Set([90]); while (it.length < 12) { const x = R(2, 34) * 5; if (seen.has(x) || x >= 180) continue; seen.add(x); it.push([x + '°', x < 90 ? 0 : x === 90 ? 1 : 2]); } return { title: 'Quin tipus d\'angle és?', lang: 'ca', lbl: LBL.ma, boxes: ['Agut', 'Recte', 'Obtús'], items: it }; });
     if (tma && tma.has('ma-frac')) S.push(() => { const it = []; const seen = new Set(); while (it.length < 12) { const d = R(2, 12), nu = R(1, 2 * d); const k = nu + '/' + d; if (seen.has(k)) continue; seen.add(k); it.push([k, nu < d ? 0 : nu === d ? 1 : 2]); } return { title: 'Com és la fracció comparada amb 1?', lang: 'ca', lbl: LBL.ma, boxes: ['Menor que 1', 'Igual a 1', 'Major que 1'], items: it }; });
     const accSet = (lg, data, lbl) => S.push(() => { const types = [...new Set(data.map(x => x[1]))]; return { title: lg === 'ca' ? 'Aguda, plana o esdrúixola?' : '¿Aguda, llana o esdrújula?', lang: lg, lbl, boxes: types.map(x => x[0].toUpperCase() + x.slice(1)), items: data.map(x => [x[0], types.indexOf(x[1])]) }; });
-    if (anyT('ca', ['ca-acc', 'ca-orto'])) accSet('ca', window.CA_ACC || [], LBL.ca);
-    if (anyT('es', ['es-acc', 'es-orto'])) accSet('es', window.ES_ACC || [], LBL.es);
+    if (anyT('ca', ['ca-acc', 'ca-orto']) || anyT('acc', ['ca-acc'])) accSet('ca', window.CA_ACC || [], LBL.ca);
+    if (anyT('es', ['es-acc', 'es-orto']) || anyT('acc', ['es-acc'])) accSet('es', window.ES_ACC || [], LBL.es);
     const synSet = (lg, data, lbl) => S.push(() => ({ title: lg === 'ca' ? 'Són sinònims o antònims?' : '¿Son sinónimos o antónimos?', lang: lg, lbl, boxes: lg === 'ca' ? ['Sinònims', 'Antònims'] : ['Sinónimos', 'Antónimos'], items: sh(data).slice(0, 12).map(x => Math.random() < .5 ? [`${x[0]} – ${x[1]}`, 0] : [`${x[0]} – ${x[2]}`, 1]) }));
     if (anyT('ca', ['ca-syn', 'ca-voc'])) synSet('ca', window.CA_SYN || [], LBL.ca);
     if (anyT('es', ['es-syn', 'es-voc'])) synSet('es', window.ES_SYN || [], LBL.es);
-    if (has('irr') || anyT('en', ['en-irr', 'en-tense'])) S.push(() => { const irr = new Set((window.IRREG || []).map(v => v[0])); const reg = (window.VERBS_EN || []).map(v => v[0]).filter(v => !irr.has(v)); return { title: 'Regular or irregular verb?', lang: 'en', lbl: LBL.en, boxes: ['Regular', 'Irregular'], items: sh(reg).slice(0, 7).map(v => [v, 0]).concat(sh([...irr]).slice(0, 7).map(v => [v, 1])) }; });
+    if (has('irr') || anyT('en', ['en-irr', 'en-tense'])) S.push(() => { const irr = new Set((window.IRREG || []).slice(0, C() <= 4 ? 20 : C() === 5 ? 35 : 50).map(v => v[0])); const reg = (window.VERBS_EN || []).map(v => v[0]).filter(v => !irr.has(v)); return { title: 'Regular or irregular verb?', lang: 'en', lbl: LBL.en, boxes: ['Regular', 'Irregular'], items: sh(reg).slice(0, 7).map(v => [v, 0]).concat(sh([...irr]).slice(0, 7).map(v => [v, 1])) }; });
     const cs = countries(); const tm = T_OF('medi');
     if (cs.length || (tm && tm.has('u9'))) { const pool = cs.length ? cs : window.COUNTRIES || []; const en = has('world') && !has('flag') && !has('cap'); S.push(() => { const ec = window.EN_COUNTRY || {}; const conts = sh([...new Set(pool.map(c => c[3]))]).slice(0, Math.min(L3(2, 3, 4), 5)); const it = pool.filter(c => conts.includes(c[3]) && (!en || ec[c[2]])).map(c => [en ? ec[c[2]][0] : c[0], conts.indexOf(c[3])]); return { title: en ? 'Which continent is it in?' : 'De quin continent és?', lang: en ? 'en' : 'ca', lbl: en ? LBL.world : LBL.cap, boxes: conts.map(k => (en ? CONT_EN : CONT_CA)[k]), items: it }; }); }
     return S;
@@ -172,7 +178,7 @@ window.Mini = (function () {
   }
 
   /* ---------- 1 · Vertader o fals ---------- */
-  function vfStart() { S.cards = buildPhase1Questions(12); S.i = 0; S.total = S.cards.length; vfAsk(); }
+  function vfStart() { S.cards = buildPhase1Questions(20).filter(c => c.options.length > 2).slice(0, 12); if (S.cards.length < 6) S.cards = buildPhase1Questions(12); S.i = 0; S.total = S.cards.length; vfAsk(); }
   function vfAsk() {
     if (S.i >= S.cards.length) { S.adj = Math.max(0, (2 * S.ok - S.total) / S.total); return finish(); }
     const c = S.cards[S.i], lg = c.lang || 'ca';
@@ -180,6 +186,7 @@ window.Mini = (function () {
     S.shown = S.truth ? c.options[c.answer] : pick(wrong);
     body().innerHTML = card(head(`${S.i + 1} de ${S.cards.length}`) + `${tag((c.icon || '') + ' ' + (c.cat || ''))}
       ${c.img ? `<div class="flex justify-center my-3"><img src="${c.img}" alt="" class="${c.flag || String(c.img).startsWith('data:image/svg') ? 'h-24 rounded-lg border border-slate-200' : 'max-h-44 rounded-2xl object-cover'}"></div>` : ''}
+      <div class="mt-3">${typeof qExtraHTML === 'function' ? qExtraHTML(c) : ''}</div>
       <h3 class="font-display font-black text-xl sm:text-2xl text-white leading-snug my-3">${E(c.q)}</h3>
       <div class="p-4 rounded-2xl mj-w border-2 border-blue-200 text-center mb-4"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">${T(lg, 'prop')}</p><p class="font-display font-black text-2xl text-white">${E(S.shown)}</p></div>
       <div class="grid grid-cols-2 gap-3"><button type="button" data-mvf="1" class="py-4 rounded-2xl bg-emerald-500 border-emerald-800 text-white font-display font-black text-lg btn-arcade">✓ ${T(lg, 't')}</button><button type="button" data-mvf="0" class="py-4 rounded-2xl bg-rose-500 border-rose-800 text-white font-display font-black text-lg btn-arcade">✗ ${T(lg, 'f')}</button></div><div id="m-fb"></div>`);

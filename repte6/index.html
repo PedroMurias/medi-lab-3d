@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>El Gran Repte de 6è · Concurs Individual</title>
+    <title>El Gran Repte · Concurs de coneixements</title>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -393,20 +393,16 @@
             <div class="flex items-center gap-3">
                 <button id="btn-back" onclick="goHome()" class="hidden w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 items-center justify-center text-xl text-slate-200 transition" title="Tornar a l'inici">←</button>
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-[2px] shadow-lg shadow-cyan-500/20">
-                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-display font-black text-lg text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">
-                        6è
-                    </div>
+                    <div id="hdr-logo-txt" class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-display font-black text-base text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">6è</div>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-display font-black text-base sm:text-xl tracking-tight text-white">
-                            EL GRAN REPTE <span class="text-cyan-400">6È</span>
+                            EL GRAN REPTE
                         </h1>
-                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                            6è de Primària
-                        </span>
+                        <button type="button" id="hdr-course" onclick="Course.pick()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black whitespace-nowrap" style="background:#EEEDFE;color:#3C3489;border:1.5px solid #7F77DD">6è de Primària</button>
                     </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">Concurs interactiu de coneixements · Primària</p>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Concurs interactiu de coneixements · Primària i ESO</p>
                 </div>
             </div>
 
@@ -471,8 +467,8 @@
                 <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-[3px] shadow-xl shadow-cyan-500/25">
                     <div class="w-full h-full bg-slate-950 rounded-[21px] flex items-center justify-center font-display font-black text-4xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">6è</div>
                 </div>
-                <h2 class="font-display font-black text-4xl sm:text-5xl leading-none text-white">EL GRAN REPTE <span class="text-cyan-400">6È</span></h2>
-                <p class="text-slate-400 text-sm">Concurs de preguntes de tots els llibres de 6è · Centre d'Estudis Jaume Balmes</p>
+                <h2 class="font-display font-black text-4xl sm:text-5xl leading-none text-white">EL GRAN REPTE</h2>
+                <p class="text-slate-400 text-sm">Concurs de preguntes de tots els cursos, de 1r de Primària a 2n d'ESO · Centre d'Estudis Jaume Balmes</p>
             </div>
 
             <!-- Entrada -->
@@ -520,6 +516,7 @@
         </section>
 
         <section id="screen-welcome" class="hidden max-w-5xl w-full mx-auto space-y-5">
+            <div id="course-banner"></div>
 
             <!-- Capçalera: logo + nom -->
             <div class="flex items-center justify-center gap-4 pt-2">
@@ -527,7 +524,7 @@
                     <div class="w-full h-full bg-slate-950 rounded-[13px] flex items-center justify-center font-display font-black text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-indigo-400">6è</div>
                 </div>
                 <div>
-                    <h2 class="font-display font-black text-3xl sm:text-5xl leading-none text-white">EL GRAN REPTE <span class="text-cyan-400">6È</span></h2>
+                    <h2 class="font-display font-black text-3xl sm:text-5xl leading-none text-white">EL GRAN REPTE</h2>
                     <p class="text-slate-400 text-xs sm:text-sm mt-1.5">Posa a prova el teu <span class="text-emerald-400 font-bold">enginy</span> amb preguntes de tots els llibres de 6è.</p>
                 </div>
             </div>
@@ -677,6 +674,7 @@
                 <!-- Enunciado de la pregunta -->
                 <img id="p1-question-img" alt="" class="hidden mx-auto mb-1 max-h-64 w-auto rounded-lg shadow-xl ring-1 ring-white/20">
                 <p id="p1-question-credit" class="hidden text-center text-[10px] text-slate-500 mb-4"></p>
+                <div id="p1-question-extra" class="hidden mb-4"></div>
                 <h3 id="p1-question-text" class="font-display font-extrabold text-xl sm:text-2xl md:text-[26px] text-white leading-snug mb-6">
                     Carregant pregunta...
                 </h3>
@@ -863,7 +861,7 @@
                         🏆
                     </div>
                     <span id="res-rank-badge" class="px-4 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-display font-black text-xs uppercase tracking-widest">
-                        CRAC DE 6È DE PRIMÀRIA
+                        CRAC DEL GRAN REPTE
                     </span>
                 </div>
 
@@ -872,7 +870,7 @@
                         Enhorabona, Concursant!
                     </h2>
                     <p id="res-subheadline" class="text-slate-400 text-sm sm:text-base mt-1.5">
-                        Aquí tens el resum oficial de la teva participació a El Gran Repte de 6è.
+                        Aquí tens el resum oficial de la teva participació a El Gran Repte.
                     </p>
                 </div>
 
@@ -1011,18 +1009,19 @@
         </div>
     </div>
 
-    <script src="q.js?v=24"></script>
-    <script src="content.js?v=24"></script>
-    <script src="flags.js?v=24"></script>
-    <script src="photos.js?v=24"></script>
-    <script src="gen.js?v=24"></script>
-    <script src="gen2.js?v=24"></script>
-    <script src="rosco.js?v=24"></script>
-    <script src="en6.js?v=24"></script>
-    <script src="en6_en.js?v=24"></script>
-    <script src="q_llengues6.js?v=24"></script>
-    <script src="q_mates6.js?v=24"></script>
-    <script src="gr.js?v=24"></script>
+    <script src="q.js?v=25"></script>
+    <script src="content.js?v=25"></script>
+    <script src="flags.js?v=25"></script>
+    <script src="photos.js?v=25"></script>
+    <script src="gen.js?v=25"></script>
+    <script src="gen2.js?v=25"></script>
+    <script src="blocks.js?v=25"></script>
+    <script src="rosco.js?v=25"></script>
+    <script src="en6.js?v=25"></script>
+    <script src="en6_en.js?v=25"></script>
+    <script src="q_llengues6.js?v=25"></script>
+    <script src="q_mates6.js?v=25"></script>
+    <script src="gr.js?v=25"></script>
     <script>
         /* =========================================================================
            1. BANCO DE DATOS EDUCATIVO - 6È DE PRIMÀRIA (CATALUNYA)
@@ -1043,7 +1042,7 @@
         const MEDI_Q = window.RQ.filter(q => !q[5] || (window.RQIMG && window.RQIMG[q[5]]));
         const UNIT = Object.fromEntries(window.RUNITS.map(u => [u[0], u]));
         const CONTS = [['fl-eu','Europa'],['fl-am','Amèrica'],['fl-af','Àfrica'],['fl-as','Àsia'],['fl-oc','Oceania']];
-        const SOURCES = [
+        let SOURCES = [
             { id:'medi', name:'Coneixement del Medi', short:'Medi', icon:'🌿', color:'emerald', rosco:['medi'],
               topics: window.RUNITS.map(u => ['u'+u[0], u[0]+'. '+u[2]]), fixed: t => MEDI_Q.filter(q => t.has('u'+q[0])) },
             { id:'ca', name:'Llengua catalana', short:'Català', icon:'📚', color:'blue', rosco:['ca'],
@@ -1066,7 +1065,7 @@
             { id:'conj', blk:1, name:'Conjugació català + castellà', short:'Conjugació', icon:'📝', color:'blue', rosco:['ca','es'], topics: [['ca-conj','Català'],['es-conj','Castellano']], gens: t => [...t] },
             { id:'mental', blk:1, name:'Càlcul mental', short:'Càlcul mental', icon:'⚡', color:'rose', rosco:['ma'], topics: [], gens: () => ['ma-calc'] }
         ];
-        const ROSCO_LABEL = { medi:'🌿 Medi', ca:'📚 Català', es:'📖 Castellano', ma:'🧮 Matemàtiques', en:'🇬🇧 English', irr:'🔤 Verbs irregulars', cap:'🏛️ Capitals' };
+        const ROSCO_LABEL = { medi:'🌿 Medi', ca:'📚 Català', es:'📖 Castellano', ma:'🧮 Matemàtiques', en:'🇬🇧 English', irr:'🔤 Verbs irregulars', cap:'🏛️ Capitals', bi:'🧬 Ciències', hi:'🏛️ Història', 'b-fw':'🇬🇧 English', 'b-com':'🗺️ Comarques', 'b-ccaa':'🗺️ Comunitats', 'b-elem':'⚗️ Química' };
 
         let multiOn = false;
         let multiSel = new Map([['medi', new Set(window.RUNITS.map(u => 'u'+u[0]))]]);
@@ -1137,18 +1136,26 @@
         });
 
         /* Fase 1: 10 preguntes de les fonts triades */
+        /* Extres de les preguntes d'Explora: emoji gran, text de lectura i taula de dades */
+        function qExtraHTML(c) {
+            if (!c || (!c.emo && !c.pre && !c.tb)) return '';
+            return `${c.emo ? `<div class="text-center text-5xl sm:text-6xl leading-tight mb-2 break-words">${escHTML(c.emo)}</div>` : ''}${c.pre ? `<div class="p-3 sm:p-4 rounded-2xl mj-w border-2 border-blue-200 text-sm sm:text-base leading-relaxed whitespace-pre-line mb-2" style="color:#0E1B5B">${escHTML(c.pre)}</div>` : ''}${c.tb ? `<div class="overflow-x-auto mb-2"><table class="mx-auto text-sm border-collapse mj-w rounded-xl overflow-hidden" style="color:#0E1B5B"><thead><tr>${c.tb.h.map(h => `<th class="px-3 py-1.5 border border-blue-200 font-black" style="background:#EEF3FF">${escHTML(h)}</th>`).join('')}</tr></thead><tbody>${c.tb.r.map(r => `<tr>${r.map(v => `<td class="px-3 py-1.5 border border-blue-200 text-center">${escHTML(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}`;
+        }
+        function renderQExtra(el, c) { if (!el) return; const h = qExtraHTML(c); el.innerHTML = h; el.classList.toggle('hidden', !h); }
         function toCard(src, q) {
             let cat = src.name, icon = src.icon;
-            let opts, info, img = null, stem, credit = null;
+            let opts, info, img = null, stem, credit = null, x = null;
             const lvl = Array.isArray(q) ? q[1] : (q.l || 2);
             if (Array.isArray(q)) {
                 if (src.id === 'medi' && UNIT[q[0]]) { cat = UNIT[q[0]][2]; icon = UNIT[q[0]][1]; }
+                if (src.bank) { cat = `${src.short} · ${src.unitName(q[0])}`; icon = src.icon; }
                 stem = q[2]; opts = q[3]; info = q[4] || '';
-                if (q[5] && window.RQIMG && window.RQIMG[q[5]]) { img = window.RQIMG[q[5]]; credit = window.RQCRED && window.RQCRED[q[5]]; }
-            } else { stem = q.q; opts = q.o; info = q.e || ''; img = q.img || null; }
+                if (q[5] && typeof q[5] === 'object') x = q[5];
+                else if (q[5] && window.RQIMG && window.RQIMG[q[5]]) { img = window.RQIMG[q[5]]; credit = window.RQCRED && window.RQCRED[q[5]]; }
+            } else { stem = q.q; opts = q.o; info = q.e || ''; img = q.img || null; x = q.x || null; }
             const order = shuffle(opts.map((t, i) => ({ t, ok: i === 0 })));
-            const lang = ['en','irr','world','gram'].includes(src.id) ? 'en' : src.id === 'es' ? 'es' : (src.id === 'conj' && /conjuga|tiempo|forma corresponde/.test(stem) ? 'es' : 'ca');
-            return { cat, icon, color: src.color, q: stem, options: order.map(o => o.t), answer: order.findIndex(o => o.ok), info, img, lang, credit, lvl };
+            const lang = (!Array.isArray(q) && q.lang) || src.lang || (['en','irr','world','gram'].includes(src.id) ? 'en' : src.id === 'es' ? 'es' : (src.id === 'conj' && /conjuga|tiempo|forma corresponde/.test(stem) ? 'es' : 'ca'));
+            return { cat, icon, color: src.color, q: stem, options: order.map(o => o.t), answer: order.findIndex(o => o.ok), info, img, lang, credit, lvl, emo: x && x.e || null, pre: x && x.tx || null, tb: x && x.tb || null };
         }
         /* Ordena les preguntes fixes segons el nivell: les del nivell preferit surten primer (pes), sense treure'n cap si no n'hi ha prou */
         function orderByLevel(fixed, L) {
@@ -1168,8 +1175,9 @@
                 let q;
                 if (useGen) {
                     // fins a 6 intents per aconseguir una pregunta del nivell preferit; si no, una d'acceptable
-                    let best = null;
-                    for (let i = 0; i < 6 && !best; i++) { const g = GEN[pickA(s.gens)](L.hard, s.t); if (!g) continue; if (L.pref(g.l || 2)) best = g; else if (!q && L.lvl(g.l || 2)) q = g; }
+                    let best = null, anyG = null;
+                    for (let i = 0; i < 6 && !best; i++) { const gk = pickA(s.gens); const g = GEN[gk](L.hard, s.t); if (!g) continue; if (!g.lang) g.lang = /^(en-|fw|enbe|encp)/.test(gk) ? 'en' : /^(es-|esorto|esirr)/.test(gk) ? 'es' : null; if (L.pref(g.l || 2)) best = g; else if (!q && L.lvl(g.l || 2)) q = g; else if (!anyG) anyG = g; }
+                    if (!best && !q) q = anyG;
                     q = best || q; if (!q) continue;
                 }
                 else { q = s.fixed.pop(); if (!q) continue; }
@@ -1184,7 +1192,7 @@
         function buildRoscoData() {
             const keys = new Set(activeSources().flatMap(({ src }) => src.rosco));
             const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-            return letters.map(L => {
+            return letters.filter(L => window.ROSCO_BANK.some(r => r[0] === L)).map(L => {
                 let c = window.ROSCO_BANK.filter(r => r[0] === L && keys.has(r[2]));
                 if (!c.length) c = window.ROSCO_BANK.filter(r => r[0] === L && r[2] === 'medi');
                 if (!c.length) c = window.ROSCO_BANK.filter(r => r[0] === L);
@@ -1329,7 +1337,7 @@
         function buildSummary(lines) {
             const d = new Date();
             const srcs = activeSources().map(({ src, t }) => src.name + (src.topics.length && t.size < src.topics.length ? ` (${[...t].map(k => (src.topics.find(x => x[0] === k) || [k, k])[1]).join(', ')})` : '')).join('; ');
-            lastSummary = [`EL GRAN REPTE 6È · ${d.toLocaleDateString('ca-ES')} ${d.toLocaleTimeString('ca-ES', { hour:'2-digit', minute:'2-digit' })}`,
+            lastSummary = [`EL GRAN REPTE · ${d.toLocaleDateString('ca-ES')} ${d.toLocaleTimeString('ca-ES', { hour:'2-digit', minute:'2-digit' })}`,
                 (game.mode === 'equips' ? `Classe: ${game.playerName}` : `Alumne/a: ${game.playerName}`), `Mode: ${MODES.find(m => m.id === game.mode)?.name || game.mode} · Nivell: ${curLevel().name}`, `Contingut: ${srcs}`, ...lines].join('\n');
         }
         function copySummary() {
@@ -1524,7 +1532,7 @@
             catch (ex) { err.textContent = ex.message || 'No s\'ha pogut entrar amb Google.'; playSFX('wrong'); }
             b.disabled = false;
         }
-        function showWelcome() { const bb = document.getElementById('btn-back'); bb.classList.remove('hidden'); bb.classList.add('flex'); switchScreen('screen-welcome'); renderAccount(); renderModeSelector(); window.scrollTo(0, 0); if (window.Duel) Duel.refresh(); if (window.Notif) Notif.onLogin(); }
+        function showWelcome() { const bb = document.getElementById('btn-back'); bb.classList.remove('hidden'); bb.classList.add('flex'); switchScreen('screen-welcome'); renderAccount(); renderModeSelector(); window.scrollTo(0, 0); if (window.Course) Course.sync(); if (window.Duel) Duel.refresh(); if (window.Notif) Notif.onLogin(); }
         function showLanding() {
             const bb = document.getElementById('btn-back'); bb.classList.add('hidden'); bb.classList.remove('flex');
             switchScreen('screen-login');
@@ -1594,7 +1602,7 @@
             } catch (e) { el.innerHTML = `<p class="text-rose-300 text-sm py-6 text-center">No s'ha pogut carregar (${escHTML(e.code || e.message)}).</p>`; }
         }
         /* ---- Rangs per punts (títol visible al tauler) ---- */
-        const RANKS = [[0,'Aprenent','🌱'],[300,'Explorador/a','🧭'],[800,'Aventurer/a','🚀'],[1500,'Crac de 6è','⭐'],[3000,'Mestre/a del Repte','👑']];
+        const RANKS = [[0,'Aprenent','🌱'],[300,'Explorador/a','🧭'],[800,'Aventurer/a','🚀'],[1500,'Crac del Repte','⭐'],[3000,'Mestre/a del Repte','👑']];
         function rankOf(pts) { let r = RANKS[0], next = null; for (let i = 0; i < RANKS.length; i++) { if (pts >= RANKS[i][0]) { r = RANKS[i]; next = RANKS[i + 1] || null; } } return { name: r[1], icon: r[2], min: r[0], next }; }
         const AV = ['🦊','🐼','🦁','🐯','🐸','🦉','🐙','🦄','🐨','🐵','🐧','🦋'];
         const avatarFor = r => r.uid === (GR.acc || {}).uid && game.avatar ? game.avatar : AV[[...String(r.uid || r.name || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
@@ -1942,6 +1950,7 @@
             badge.innerHTML = `<span>${qObj.icon}</span> ${qObj.cat}`;
 
             document.getElementById('p1-question-text').textContent = qObj.q;
+            renderQExtra(document.getElementById('p1-question-extra'), qObj);
             const qImg = document.getElementById('p1-question-img');
             const qCr = document.getElementById('p1-question-credit');
             if (qObj.img) { qImg.src = qObj.img; qImg.alt = qObj.q; qImg.classList.remove('hidden'); qCr.textContent = qObj.credit ? 'Foto: ' + qObj.credit : ''; qCr.classList.toggle('hidden', !qObj.credit); } else { qImg.classList.add('hidden'); qImg.removeAttribute('src'); qCr.classList.add('hidden'); }
@@ -2359,13 +2368,13 @@
 
             // Rango dinámico según rendimiento
             let medal = '🌟';
-            let rank = 'ASPIRANT ESTEL·LAR DE 6È';
+            let rank = 'ASPIRANT ESTEL·LAR';
             if (correctCount >= 22) {
                 medal = '👑';
                 rank = 'MESTRE/A ABSOLUT DEL ROSCO';
             } else if (correctCount >= 16) {
                 medal = '🏆';
-                rank = 'CRAC DE 6È DE PRIMÀRIA';
+                rank = 'CRAC DEL GRAN REPTE';
             } else if (correctCount >= 10) {
                 medal = '🚀';
                 rank = 'EXPLORADOR/A DEL CONEIXEMENT';
@@ -2375,7 +2384,7 @@
             document.getElementById('res-rank-badge').textContent = rank;
             document.getElementById('res-headline').textContent = `Gran partida, ${game.playerName}!`;
 
-            document.getElementById('res-rosco-correct').textContent = `${correctCount} / 26`;
+            document.getElementById('res-rosco-correct').textContent = `${correctCount} / ${game.roscoItems.length}`;
             document.getElementById('res-rosco-wrong').textContent = wrongCount;
             document.getElementById('res-p1-score').textContent = `${game.p1Correct} / 10`;
             document.getElementById('res-time-left').textContent = `${Math.max(0, game.roscoTimeLeft)}s`;
@@ -2571,9 +2580,10 @@
             showLanding();
         };
     </script>
-    <script src="duel.js?v=24"></script>
-    <script src="notif.js?v=24"></script>
-    <script src="minidata.js?v=24"></script>
-    <script src="mini.js?v=24"></script>
+    <script src="course.js?v=25"></script>
+    <script src="duel.js?v=25"></script>
+    <script src="notif.js?v=25"></script>
+    <script src="minidata.js?v=25"></script>
+    <script src="mini.js?v=25"></script>
 </body>
 </html>

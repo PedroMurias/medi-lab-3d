@@ -63,9 +63,9 @@ window.GR = (function () {
       if (r && r.exists) { const d = r.data(); if (d.name) name = d.name; if (d.classId) cls = d.classId; }
       else { try { const s = await db.collection('students').doc(u.uid).get(); if (s.exists && s.data().classId) cls = s.data().classId; } catch (e) { /* */ } }
     }
-    let noDuels = false;
-    if (cls) { try { const c = await db.collection('classes').doc(cls).get(); if (c.exists) { clsName = c.data().name || c.data().course || cls; noDuels = !!c.data().noDuels; } } catch (e) { /* */ } }
-    ACC = { uid: u.uid, email, name, cls, clsName, teacher, admin, noDuels };
+    let noDuels = false, course = null;
+    if (cls) { try { const c = await db.collection('classes').doc(cls).get(); if (c.exists) { clsName = c.data().name || c.data().course || cls; noDuels = !!c.data().noDuels; course = +c.data().course || null; } } catch (e) { /* */ } }
+    ACC = { uid: u.uid, email, name, cls, clsName, teacher, admin, noDuels, course };
     save(); emit(); return ACC;
   }
   async function logout() { try { await sdk(); await auth.signOut(); } catch (e) { /* */ } ACC = null; save(); emit(); }
@@ -109,7 +109,7 @@ window.GR = (function () {
       const dN = d.dDay === today() ? (d.dN || 0) : 0;
       if (isDuel && dN >= DUEL_CAP) pts = 0;
       tx.set(gref, { t: now, mode: st.mode, lvl: st.lvl, src: st.src || [], ok: st.ok || 0, total: st.total || 0, rosco: st.rosco == null ? null : st.rosco, gold: st.gold == null ? null : st.gold, streak: st.streak || 0, pts,
-        answers: (st.answers || []).slice(0, 60), roscoA: st.roscoA || null, vs: st.vs || null, mg: st.mg || null, res: st.res || null, capped: isDuel && dN >= DUEL_CAP });
+        answers: (st.answers || []).slice(0, 60), roscoA: st.roscoA || null, vs: st.vs || null, mg: st.mg || null, course: st.course || (window.curCourse ? window.curCourse() : null), res: st.res || null, capped: isDuel && dN >= DUEL_CAP });
       const duelX = isDuel ? { dDay: today(), dN: dN + 1, dW: (d.dW || 0) + (st.res === 'W' ? 1 : 0), dD: (d.dD || 0) + (st.res === 'D' ? 1 : 0), dL: (d.dL || 0) + (st.res === 'L' ? 1 : 0) } : {};
       const topics = d.topics || {}, wrong = d.wrong || {};
       (st.perTopic || []).forEach(([k, ok, n]) => { const t = topics[k] || { ok: 0, n: 0 }; t.ok += ok; t.n += n; topics[k] = t; });

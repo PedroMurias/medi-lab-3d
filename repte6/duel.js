@@ -18,9 +18,9 @@ window.Duel = (function () {
     return revImg.get(src) || null;
   }
   const imgOf = r => !r ? null : r.startsWith('p:') ? (window.RQIMG || {})[r.slice(2)] : r.startsWith('f:') ? (window.FLAGS || {})[r.slice(2)] : null;
-  const pack = c => ({ q: c.q, o: c.options, a: c.answer, i: c.info || '', c: c.cat, ic: c.icon, l: c.lang || 'ca', r: imgRef(c.img), cr: c.credit || null, lv: c.lvl || 2, fl: c.img && String(c.img).startsWith('data:image/svg') ? 1 : 0 });
-  const unpack = p => ({ q: p.q, options: p.o, answer: p.a, info: p.i, cat: p.c, icon: p.ic, lang: p.l, img: imgOf(p.r), credit: p.cr, lvl: p.lv, flag: p.fl });
-  function cfgNow() { const L = curLevel(); return { lvl: L.id, lvlName: L.name, time: (typeof noTime !== 'undefined' && noTime) ? 0 : L.p1Time + 5, src: activeSources().map(s => s.src.id), label: activeSources().map(s => s.src.short || s.src.name).join(' + ') }; }
+  const pack = c => ({ q: c.q, o: c.options, a: c.answer, i: c.info || '', c: c.cat, ic: c.icon, l: c.lang || 'ca', r: imgRef(c.img), cr: c.credit || null, lv: c.lvl || 2, fl: c.img && String(c.img).startsWith('data:image/svg') ? 1 : 0, x: (c.emo || c.pre || c.tb) ? { e: c.emo || null, tx: c.pre || null, tb: c.tb || null } : null });
+  const unpack = p => ({ q: p.q, options: p.o, answer: p.a, info: p.i, cat: p.c, icon: p.ic, lang: p.l, img: imgOf(p.r), credit: p.cr, lvl: p.lv, flag: p.fl, emo: p.x && p.x.e, pre: p.x && p.x.tx, tb: p.x && p.x.tb });
+  function cfgNow() { const L = curLevel(); return { lvl: L.id, lvlName: L.name, time: (typeof noTime !== 'undefined' && noTime) ? 0 : L.p1Time + 5, course: window.curCourse ? curCourse() : 6, src: activeSources().map(s => s.src.id), label: activeSources().map(s => s.src.short || s.src.name).join(' + ') }; }
   function makeQs() { return buildPhase1Questions(N_Q + 1).map(pack); }
 
   /* ---------- utilitats ---------- */
@@ -174,6 +174,7 @@ window.Duel = (function () {
       <div class="flex items-center justify-between gap-3 mb-3"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-display font-extrabold text-xs">${E(c.icon || '')} ${E(c.cat || '')}</span>${mode === 'ask' && time ? `<span id="d-time" class="font-display font-black text-xl text-white tabular-nums">${time}s</span>` : ''}</div>
       ${mode === 'ask' && time ? `<div class="h-2 rounded-full bg-slate-800 overflow-hidden mb-4"><div id="d-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500" style="width:100%"></div></div>` : ''}
       ${c.img ? `<div class="flex justify-center mb-3"><img src="${c.img}" alt="" class="${c.flag ? 'h-24 sm:h-28 rounded-lg border border-slate-200' : 'max-h-44 rounded-2xl object-cover'}"></div>${c.credit ? `<p class="text-center text-[10px] text-slate-400 -mt-2 mb-2">Foto: ${E(c.credit)}</p>` : ''}` : ''}
+      ${typeof qExtraHTML === 'function' ? qExtraHTML(c) : ''}
       <h3 class="font-display font-black text-xl sm:text-2xl text-white leading-snug mb-4">${E(c.q)}</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${opts}</div>${note}</div>`;
   }
