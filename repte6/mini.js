@@ -110,7 +110,7 @@ window.Mini = (function () {
   /* =================== JOCS =================== */
   const GAMES = [
     { id: 'parelles', icon: '🃏', name: 'Parelles', desc: 'Troba les parelles: banderes, capitals, verbs, definicions…', avail: () => pairSets().length > 0, hint: 'Tria Medi, Banderes, Capitals, verbs irregulars, sinònims o Mates' },
-    { id: 'penjat', icon: '🎈', name: 'Penjat', desc: 'Endevina la paraula del Rosco lletra a lletra', avail: () => roscoWords(okHang).length >= 5, hint: 'Tria Medi, Català, Castellano o Mates' },
+    { id: 'penjat', icon: '🪢', name: 'Penjat', desc: 'Endevina la paraula del Rosco lletra a lletra', avail: () => roscoWords(okHang).length >= 5, hint: 'Tria Medi, Català, Castellano o Mates' },
     { id: 'vf', icon: '✅', name: 'Vertader o fals', desc: 'És correcta la resposta? Encertar a l\'atzar no puntua', avail: () => true },
     { id: 'lletres', icon: '🔀', name: 'Lletres desordenades', desc: 'Ordena les lletres per trobar la paraula', avail: () => roscoWords(okScr).length >= 6, hint: 'Tria Medi, Català, Castellano o Mates' },
     { id: 'ordena', icon: '📅', name: 'Ordena', desc: 'Línia del temps, nombres, frases i ordre alfabètic', avail: () => ordSets().length > 0, hint: 'Tria Medi, Mates, English, Català o Castellano' },
@@ -212,15 +212,16 @@ window.Mini = (function () {
     else S.right = sh(pairs.map((p, i) => i));
     pairsRender();
   }
-  const face = v => typeof v === 'object' ? `<img src="${v.img}" alt="" class="max-h-12 max-w-full rounded border border-slate-200">` : `<span>${E(v)}</span>`;
+  const isEmo = v => /^[\p{Extended_Pictographic}\p{Regional_Indicator}\u200d\ufe0f\p{Emoji_Modifier}\s]+$/u.test(String(v)) && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(String(v));
+  const face = (v, big) => typeof v === 'object' ? `<img src="${v.img}" alt="" class="${big ? 'max-h-24 sm:max-h-28' : 'max-h-16'} max-w-full rounded border border-slate-200">` : isEmo(v) ? `<span class="${big ? 'text-5xl sm:text-6xl' : 'text-4xl'} leading-none">${E(v)}</span>` : `<span>${E(v)}</span>`;
   function pairsRender() {
     const lg = S.set.lang;
     if (S.mem) {
-      body().innerHTML = card(head(`${S.set.title} · ${T(lg, 'mem')}`, `<span class="text-[11px] text-slate-400 mr-1">✗ ${S.miss}</span>`) + `<div class="grid grid-cols-4 gap-2">${S.cards.map((c, i) => { const up = S.done.has(c.pid) || S.open.includes(i); return `<button type="button" data-mcard="${i}" class="aspect-[4/5] sm:aspect-square rounded-2xl border-2 flex items-center justify-center p-1.5 text-center font-display font-black text-xs sm:text-sm leading-tight transition ${S.done.has(c.pid) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : up ? 'mj-w border-blue-400 text-slate-800' : 'bg-gradient-to-br from-sky-400 to-indigo-500 border-indigo-700 text-white text-2xl'}">${up ? face(c.v) : '?'}</button>`; }).join('')}</div>`);
+      body().innerHTML = card(head(`${S.set.title} · ${T(lg, 'mem')}`, `<span class="text-[11px] text-slate-400 mr-1">✗ ${S.miss}</span>`) + `<div class="grid grid-cols-4 gap-2">${S.cards.map((c, i) => { const up = S.done.has(c.pid) || S.open.includes(i); return `<button type="button" data-mcard="${i}" class="aspect-[4/5] sm:aspect-square rounded-2xl border-2 flex items-center justify-center p-1.5 text-center font-display font-black text-base sm:text-2xl leading-tight break-words transition ${S.done.has(c.pid) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : up ? 'mj-w border-blue-400 text-slate-800' : 'bg-gradient-to-br from-sky-400 to-indigo-500 border-indigo-700 text-white'}">${up ? face(c.v, true) : '<span class="text-4xl sm:text-5xl">?</span>'}</button>`; }).join('')}</div>`);
     } else {
       const L = S.pairs.map((p, i) => i);
-      body().innerHTML = card(head(`${S.set.title} · ${T(lg, 'col')}`) + `<div class="grid grid-cols-2 gap-2 sm:gap-3"><div class="space-y-2">${L.map(i => `<button type="button" data-mleft="${i}" class="w-full min-h-[52px] p-2.5 rounded-2xl border-2 text-left text-sm font-bold leading-snug transition ${S.done.has(i) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : S.sel === i ? 'bg-blue-50 border-blue-500 text-slate-800' : 'mj-w border-slate-200 text-slate-800'}">${face(S.pairs[i][0])}</button>`).join('')}</div>
-        <div class="space-y-2">${S.right.map(i => `<button type="button" data-mright="${i}" class="w-full min-h-[52px] p-2.5 rounded-2xl border-2 text-left text-sm leading-snug transition ${S.done.has(i) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'mj-w border-slate-200 text-slate-700'}">${face(S.pairs[i][1])}</button>`).join('')}</div></div>`);
+      body().innerHTML = card(head(`${S.set.title} · ${T(lg, 'col')}`) + `<div class="grid grid-cols-2 gap-2 sm:gap-3"><div class="space-y-2">${L.map(i => `<button type="button" data-mleft="${i}" class="w-full min-h-[60px] p-3 rounded-2xl border-2 text-left text-base sm:text-lg font-bold leading-snug transition ${S.done.has(i) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : S.sel === i ? 'bg-blue-50 border-blue-500 text-slate-800' : 'mj-w border-slate-200 text-slate-800'}">${face(S.pairs[i][0])}</button>`).join('')}</div>
+        <div class="space-y-2">${S.right.map(i => `<button type="button" data-mright="${i}" class="w-full min-h-[60px] p-3 rounded-2xl border-2 text-left text-base sm:text-lg leading-snug transition ${S.done.has(i) ? 'bg-emerald-50 border-emerald-500 text-emerald-800' : 'mj-w border-slate-200 text-slate-700'}">${face(S.pairs[i][1])}</button>`).join('')}</div></div>`);
     }
   }
   function memTap(i) {
@@ -246,19 +247,39 @@ window.Mini = (function () {
     finish();
   }
 
+  /* pista: emoji gran a dalt i el text a sota */
+  const EMO_RE = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\u200d|\ufe0f|\p{Emoji_Modifier}|\s)+)/u;
+  function clueBox(clue, lg, side) {
+    const m = String(clue).match(EMO_RE), emo = m && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(m[1]) ? m[1].trim() : '', rest = emo ? String(clue).slice(m[1].length).trim() : String(clue);
+    return `<div class="my-4 p-4 rounded-2xl mj-w border-2 border-blue-200 flex items-center gap-4">${side || ''}<div class="flex-1 min-w-0 ${emo ? 'text-center' : ''}"><p class="text-xs font-bold uppercase tracking-wide text-slate-400 mb-1">${T(lg, 'clue')}</p>${emo ? `<div class="text-7xl sm:text-8xl leading-none my-1">${E(emo)}</div>` : ''}${rest ? `<p class="${emo ? 'text-base sm:text-lg text-slate-500 mt-2' : 'text-lg sm:text-2xl text-slate-800'} font-bold leading-snug">${E(rest)}</p>` : ''}</div></div>`;
+  }
+  /* dibuix del penjat: surt una part a cada error */
+  function hangSVG(bad, max) {
+    const n = bad >= max ? 7 : Math.round(bad * 7 / max), st = 'stroke="#0E1B5B" stroke-width="5" stroke-linecap="round" fill="none"';
+    const parts = [
+      '<circle cx="110" cy="52" r="14" ' + st + '/>',
+      '<line x1="110" y1="66" x2="110" y2="112" ' + st + '/>',
+      '<line x1="110" y1="78" x2="92" y2="98" ' + st + '/>',
+      '<line x1="110" y1="78" x2="128" y2="98" ' + st + '/>',
+      '<line x1="110" y1="112" x2="94" y2="138" ' + st + '/>',
+      '<line x1="110" y1="112" x2="126" y2="138" ' + st + '/>',
+      '<g stroke="#e11d48" stroke-width="3" stroke-linecap="round"><line x1="102" y1="46" x2="107" y2="51"/><line x1="107" y1="46" x2="102" y2="51"/><line x1="113" y1="46" x2="118" y2="51"/><line x1="118" y1="46" x2="113" y2="51"/><path d="M103 60 q7 -5 14 0" fill="none"/></g>'
+    ];
+    return `<svg viewBox="0 0 150 165" class="w-28 h-32 sm:w-36 sm:h-40 shrink-0" aria-label="${bad} errors"><g stroke="#94a3b8" stroke-width="6" stroke-linecap="round" fill="none"><line x1="15" y1="158" x2="90" y2="158"/><line x1="40" y1="158" x2="40" y2="12"/><line x1="40" y1="12" x2="110" y2="12"/><line x1="40" y1="40" x2="66" y2="12"/></g><line x1="110" y1="12" x2="110" y2="38" stroke="#b45309" stroke-width="3"/>${parts.slice(0, n).join('')}</svg>`;
+  }
   /* ---------- 3 · Penjat ---------- */
   const base = (ch, lg) => { ch = ch.toLowerCase(); if ((lg === 'ca' && ch === 'ç') || (lg === 'es' && ch === 'ñ')) return ch; return ch.normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   function hangStart() { const w = []; const seen = new Set(); for (const x of roscoWords(okHang)) { if (seen.has(x.w)) continue; seen.add(x.w); w.push(x); if (w.length === 5) break; } S.words = w; S.i = 0; S.total = w.length; hangNew(); }
   function hangNew() { if (S.i >= S.words.length) return finish(); const x = S.words[S.i]; S.cur = { ...x, got: new Set(), bad: new Set(), lives: L3(7, 6, 5), end: false }; hangRender(); }
   function hangRender() {
     const c = S.cur, lg = c.lang, kb = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(lg === 'ca' ? ['Ç'] : lg === 'es' ? ['Ñ'] : []);
-    const slots = [...c.w].map(ch => /\p{L}/u.test(ch) ? `<span class="inline-flex items-end justify-center w-7 sm:w-9 h-10 sm:h-12 border-b-4 ${c.end && !c.got.has(base(ch, lg)) ? 'border-rose-400 text-rose-500' : 'border-slate-700 text-white'} font-display font-black text-2xl sm:text-3xl">${c.got.has(base(ch, lg)) || c.end ? E(ch.toUpperCase()) : ''}</span>` : ch === ' ' ? '<span class="w-4"></span>' : `<span class="font-display font-black text-2xl text-white">${E(ch)}</span>`).join('');
+    const slots = [...c.w].map(ch => /\p{L}/u.test(ch) ? `<span class="inline-flex items-end justify-center w-9 sm:w-11 h-12 sm:h-14 border-b-4 ${c.end && !c.got.has(base(ch, lg)) ? 'border-rose-400 text-rose-500' : 'border-slate-700 text-white'} font-display font-black text-3xl sm:text-4xl">${c.got.has(base(ch, lg)) || c.end ? E(ch.toUpperCase()) : ''}</span>` : ch === ' ' ? '<span class="w-4"></span>' : `<span class="font-display font-black text-2xl text-white">${E(ch)}</span>`).join('');
     const won = letters(c.w).every(ch => c.got.has(base(ch, lg)));
-    body().innerHTML = card(head(`${S.i + 1} de ${S.words.length} · ${T(lg, 'hang')}`, `<span class="text-lg mr-1" title="${T(lg, 'lives')}">${'🎈'.repeat(c.lives)}<span class="opacity-30">${'🎈'.repeat(Math.max(0, L3(7, 6, 5) - c.lives))}</span></span>`) + `${tag(c.lbl)}
-      <div class="my-4 p-4 rounded-2xl mj-w border-2 border-blue-200"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">${T(lg, 'clue')}</p><p class="text-base sm:text-lg font-bold text-slate-800 leading-snug">${E(c.clue)}</p></div>
+    body().innerHTML = card(head(`${S.i + 1} de ${S.words.length} · ${T(lg, 'hang')}`, `<span class="text-sm font-bold text-rose-500 mr-1" title="${T(lg, 'lives')}">✗ ${c.bad.size}/${L3(7, 6, 5)}</span>`) + `${tag(c.lbl)}
+      ${clueBox(c.clue, lg, hangSVG(c.bad.size, L3(7, 6, 5)))}
       <div class="flex flex-wrap justify-center gap-1.5 my-5">${slots}</div>
       ${c.end ? `<div class="p-3 rounded-2xl ${won ? 'bg-emerald-500/10 border border-emerald-400/50' : 'bg-rose-500/10 border border-rose-400/50'} text-center mb-3"><p class="font-display font-black ${won ? 'text-emerald-600' : 'text-rose-500'}">${won ? T(lg, 'ok') : `${T(lg, 'was')}: ${E(c.w)}`}</p></div>${bigBtn(T(lg, 'next') + ' →', 'hangnext')}` :
-      `<div class="grid grid-cols-7 sm:grid-cols-9 gap-1.5">${kb.map(k => { const b = base(k, lg), used = c.got.has(b) || c.bad.has(b); return `<button type="button" ${used ? 'disabled' : `data-mkey="${k}"`} class="h-11 rounded-xl border-2 font-display font-black text-base transition ${c.got.has(b) ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : c.bad.has(b) ? 'bg-slate-200 border-slate-300 text-slate-400' : 'mj-w border-slate-200 text-slate-800 hover:border-blue-400'}">${k}</button>`; }).join('')}</div>`}`);
+      `<div class="grid grid-cols-7 sm:grid-cols-9 gap-1.5">${kb.map(k => { const b = base(k, lg), used = c.got.has(b) || c.bad.has(b); return `<button type="button" ${used ? 'disabled' : `data-mkey="${k}"`} class="h-12 sm:h-14 rounded-xl border-2 font-display font-black text-lg sm:text-xl transition ${c.got.has(b) ? 'bg-emerald-100 border-emerald-400 text-emerald-700' : c.bad.has(b) ? 'bg-slate-200 border-slate-300 text-slate-400' : 'mj-w border-slate-200 text-slate-800 hover:border-blue-400'}">${k}</button>`; }).join('')}</div>`}`);
   }
   function hangKey(k) {
     const c = S.cur; if (c.end) return; const lg = c.lang, b = base(k, lg);
@@ -279,14 +300,14 @@ window.Mini = (function () {
   }
   function scrRender() {
     const c = S.cur, lg = c.lang, maxT = L3(3, 3, 2);
-    const slots = c.up.map((ch, i) => { const v = i < c.fix ? ch : c.picked[i - c.fix] ? c.picked[i - c.fix].ch : ''; return `<button type="button" ${i >= c.fix && v && !c.end ? `data-mslot="${i - c.fix}"` : 'disabled'} class="w-9 h-11 sm:w-11 sm:h-12 rounded-xl border-2 font-display font-black text-xl ${c.end ? (c.won ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : 'bg-rose-50 border-rose-400 text-rose-600') : i < c.fix ? 'bg-blue-100 border-blue-400 text-blue-800' : v ? 'mj-w border-blue-400 text-slate-800' : 'bg-white/40 border-dashed border-slate-300'}">${E(c.end && !c.won ? ch : v)}</button>`; }).join('');
+    const slots = c.up.map((ch, i) => { const v = i < c.fix ? ch : c.picked[i - c.fix] ? c.picked[i - c.fix].ch : ''; return `<button type="button" ${i >= c.fix && v && !c.end ? `data-mslot="${i - c.fix}"` : 'disabled'} class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl border-2 font-display font-black text-2xl sm:text-3xl ${c.end ? (c.won ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : 'bg-rose-50 border-rose-400 text-rose-600') : i < c.fix ? 'bg-blue-100 border-blue-400 text-blue-800' : v ? 'mj-w border-blue-400 text-slate-800' : 'bg-white/40 border-dashed border-slate-300'}">${E(c.end && !c.won ? ch : v)}</button>`; }).join('');
     const used = new Set(c.picked.map(t => t.id));
     body().innerHTML = card(head(`${S.i + 1} de ${S.words.length} · ${T(lg, 'scr')}`, `<span class="text-[11px] text-slate-400 mr-1">${T(lg, 'tries')}: ${maxT - c.tries}</span>`) + `${tag(c.lbl)}
-      <div class="my-4 p-4 rounded-2xl mj-w border-2 border-blue-200"><p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">${T(lg, 'clue')}</p><p class="text-base sm:text-lg font-bold text-slate-800 leading-snug">${E(c.clue)}</p></div>
+      ${clueBox(c.clue, lg)}
       <div id="m-slots" class="flex flex-wrap justify-center gap-1.5 mb-5">${slots}</div>
       ${c.end ? `<p class="text-center font-display font-black mb-3 ${c.won ? 'text-emerald-600' : 'text-rose-500'}">${c.won ? T(lg, 'ok') : `${T(lg, 'was')}: ${E(c.w)}`}</p>${bigBtn(T(lg, 'next') + ' →', 'scrnext')}` :
-      `<div class="flex flex-wrap justify-center gap-2 mb-4">${c.tiles.map(t => `<button type="button" ${used.has(t.id) ? 'disabled' : `data-mtile="${t.id}"`} class="w-11 h-12 sm:w-12 sm:h-14 rounded-xl border-2 font-display font-black text-xl transition ${used.has(t.id) ? 'opacity-20 bg-slate-200 border-slate-300' : 'bg-amber-100 border-amber-400 text-amber-900 shadow-[0_3px_0_#d97706]'}">${E(t.ch)}</button>`).join('')}</div>
-      <div class="flex justify-center"><button type="button" data-mact="scrclear" class="px-4 py-2 rounded-xl mj-w border-2 border-slate-200 text-slate-600 text-xs font-bold">⌫ ${T(lg, 'clear')}</button></div>`}`);
+      `<div class="flex flex-wrap justify-center gap-2 mb-4">${c.tiles.map(t => `<button type="button" ${used.has(t.id) ? 'disabled' : `data-mtile="${t.id}"`} class="w-12 h-14 sm:w-16 sm:h-[4.5rem] rounded-xl border-2 font-display font-black text-2xl sm:text-3xl transition ${used.has(t.id) ? 'opacity-20 bg-slate-200 border-slate-300' : 'bg-amber-100 border-amber-400 text-amber-900 shadow-[0_3px_0_#d97706]'}">${E(t.ch)}</button>`).join('')}</div>
+      <div class="flex justify-center"><button type="button" data-mact="scrclear" class="px-4 py-2 rounded-xl mj-w border-2 border-slate-200 text-slate-600 text-sm font-bold">⌫ ${T(lg, 'clear')}</button></div>`}`);
   }
   function scrTile(id) {
     const c = S.cur; if (c.end) return; const t = c.tiles.find(x => x.id === id); if (!t || c.picked.includes(t)) return;
