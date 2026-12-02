@@ -129,7 +129,7 @@ window.Duel = (function () {
     const k = a.length, j = b.length;
     if (D.st === 'gone' || (D.st === 'done' && (k < D.n || j < D.n))) return renderLiveEnd();
     // revelació: tots dos han respost la pregunta k-1
-    if (k === j && k > 0 && revealed < k - 1) { revealed = k - 1; revealUntil = Date.now() + REVEAL_MS; const ok = a[k - 1] === D.qs[k - 1].a; playSFX(ok ? 'correct' : 'wrong'); }
+    if (k === j && k > 0 && revealed < k - 1) { revealed = k - 1; revealUntil = Date.now() + REVEAL_MS; const ok = a[k - 1] === D.qs[k - 1].a; playSFX(ok ? 'correct' : 'wrong'); if (window.GRFx) setTimeout(() => GRFx.answer(ok, { silent: true, el: document.querySelector('#duel-body .glass-panel'), title: ok ? 'Correcte!' : a[k - 1] === -1 ? 'Temps esgotat!' : 'Oh, no és correcte' }), 0); }
     if (k === j && k > 0 && Date.now() < revealUntil) { renderQuestion(k - 1, 'reveal'); stopTimers(); setTimeout(renderLive, revealUntil - Date.now() + 30); return; }
     if (k >= N && j >= N) { if (D.st !== 'done') GR.duelSet(D.code, { st: 'done' }).catch(() => {}); return renderLiveEnd(); }
     if (k >= N) return renderQuestion(k - 1, 'wait');
@@ -171,12 +171,12 @@ window.Duel = (function () {
     const note = mode === 'wait' ? `<p class="text-center text-sm font-bold text-blue-300 mt-3"><span class="animate-pulse">⏳</span> Esperant ${E(opLabel)}…</p>`
       : mode === 'reveal' ? `<p class="text-center text-sm mt-3 ${mine === c.answer ? 'text-emerald-400' : 'text-rose-400'} font-bold">${mine === c.answer ? '✅ Correcte!' : mine === -1 ? '⏰ Temps esgotat' : '❌ Incorrecte'} <span class="text-slate-400 font-normal">· ${E(c.info || '')}</span></p>` : '';
     return `<div class="glass-panel rounded-3xl p-4 sm:p-6">
-      <div class="flex items-center justify-between gap-3 mb-3"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-display font-extrabold text-xs">${E(c.icon || '')} ${E(c.cat || '')}</span>${mode === 'ask' && time ? `<span id="d-time" class="font-display font-black text-xl text-white tabular-nums">${time}s</span>` : ''}</div>
+      <div class="flex items-center justify-between gap-3 mb-3"><span class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-display font-extrabold text-sm sm:text-base">${E(c.icon || '')} ${E(c.cat || '')}</span>${mode === 'ask' && time ? `<span id="d-time" class="font-display font-black text-xl text-white tabular-nums">${time}s</span>` : ''}</div>
       ${mode === 'ask' && time ? `<div class="h-2 rounded-full bg-slate-800 overflow-hidden mb-4"><div id="d-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500" style="width:100%"></div></div>` : ''}
       ${c.img ? `<div class="flex justify-center mb-3"><img src="${c.img}" alt="" class="${c.flag ? 'h-24 sm:h-28 rounded-lg border border-slate-200' : 'max-h-44 rounded-2xl object-cover'}"></div>${c.credit ? `<p class="text-center text-[10px] text-slate-400 -mt-2 mb-2">Foto: ${E(c.credit)}</p>` : ''}` : ''}
       ${typeof qExtraHTML === 'function' ? qExtraHTML(c) : ''}
-      <h3 class="font-display font-black text-xl sm:text-2xl text-white leading-snug mb-4">${E(c.q)}</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${opts}</div>${note}</div>`;
+      <h3 class="font-display font-black text-2xl sm:text-3xl md:text-4xl text-white leading-tight mb-5">${E(c.q)}</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${opts}</div>${note}</div>`;
   }
   function renderQuestion(idx, mode) {
     const c = unpack(D.qs[idx]), N = totalQ(), a = myA(), b = opA();
@@ -275,7 +275,7 @@ window.Duel = (function () {
   }
   function soloAnswer(i) {
     stopTimers(); const idx = solo.a.length; solo.a.push(i);
-    const c = unpack(solo.qs[idx]); const ok = i === c.answer; playSFX(ok ? 'correct' : 'wrong');
+    const c = unpack(solo.qs[idx]); const ok = i === c.answer; playSFX(ok ? 'correct' : 'wrong'); if (window.GRFx) setTimeout(() => GRFx.answer(ok, { silent: true, el: document.querySelector('#duel-body .glass-panel'), title: ok ? 'Correcte!' : i === -1 ? 'Temps esgotat!' : 'Oh, no és correcte' }), 0);
     const opN = solo.kind === 'send' ? first(solo.to.name) : first(solo.chal.fromName);
     el().innerHTML = soloHud(idx) + '<div class="h-3"></div>' + qCard(c, idx, 'reveal', i, null, 0, opN) + quitRow();
     setTimeout(() => { if (view === 'solo') soloAsk(); }, 2000);

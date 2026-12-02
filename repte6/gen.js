@@ -84,11 +84,19 @@ const GEN={
   const b=R(2,10)*2,hh=R(3,12);return numQ(`Quina és l'àrea d'un triangle de base ${b} cm i altura ${hh} cm? (en cm²)`,b*hh/2,[b*hh,b+hh,b*hh/2+b,(b+hh)*2],`Àrea = base × altura : 2 = ${b} × ${hh} : 2.`,3)},
  'en-irr':h=>{ const lv=window.GENQ.level, C=window.GENQ.course||6, IR=C<=4?window.IRREG.slice(0,20):C===5?window.IRREG.slice(0,35):window.IRREG, ti=i=>i<20?1:i<34?2:3; // 4t: els 20 bàsics · 5è: 35 · 6è i ESO: tots
   let pool=lv==='facil'?IR.filter((x,i)=>ti(i)===1):h?IR.filter((x,i)=>ti(i)>=2&&(ti(i)===3||Math.random()<0.4)):IR.filter((x,i)=>ti(i)<=2); if(!pool.length) pool=IR;
-  const v=pickA(pool),others=shuffle(IR.filter(x=>x!==v)).slice(0,3),t=C<=5?0:C>=7?R(0,2):lv==='facil'?0:h?R(1,2):R(0,1);
-  if(t===0) return {q:`What is the past simple of «${v[0]}»?`,o:[v[1],v[0]+(v[0].endsWith('e')?'d':'ed'),others[0][1],others[1][1]],e:`${v[0]} – ${v[1]} – ${v[2]}.`,l:1};
-  if(t===1) return {q:`What is the past participle of «${v[0]}»?`,o:[v[2],v[0]+(v[0].endsWith('e')?'d':'ed'),others[0][2],others[1][2]],e:`${v[0]} – ${v[1]} – ${v[2]}.`,l:2};
+  const v=pickA(pool),others=shuffle(IR.filter(x=>x!==v)),reg=v[0]+(v[0].endsWith('e')?'d':'ed'),e=`${v[0]} – ${v[1]} – ${v[2]}.`;
   const uq=a=>{const o=[],s=new Set();for(const x of a){if(x&&!s.has(x)){s.add(x);o.push(x)}if(o.length>=4)break}return o};
-  return {q:`Complete: I have never ___ (${v[0]}) that before.`,o:uq([v[2],v[1],v[0],v[0]+'ing',others[0][2],others[1][2]]),e:`After «have» we use the past participle: ${v[0]} – ${v[1]} – ${v[2]}.`,l:3}},
+  // tipus: 0 past simple · 1 past participle · 2 forma base a partir del past · 3 forma base a partir del participle · 4 completa la sèrie · 5 frase amb have · 6 frase amb yesterday
+  const W=C<=4?[5,4,2,1,2,0,2]:C===5?[4,4,2,1,2,1,2]:C<=6?(lv==='facil'?[4,3,2,1,2,1,2]:h?[1,3,1,2,3,3,1]:[3,3,2,1,2,2,2]):[2,3,1,2,2,3,2];
+  let r=Math.random()*W.reduce((a,b)=>a+b,0),t=0; while(r>=W[t]){r-=W[t];t++}
+  const p0=v[1].split(' / ')[0];
+  if(t===0) return {q:`What is the past simple of «${v[0]}»?`,o:uq([v[1],reg,v[2]!==v[1]?v[2]:others[2][1],others[0][1],others[1][1]]),e,l:1,ans:v[1]};
+  if(t===1) return {q:`What is the past participle of «${v[0]}»?`,o:uq([v[2],reg,v[1]!==v[2]?v[1]:others[2][2],others[0][2],others[1][2]]),e,l:2,ans:v[2]};
+  if(t===2) return {q:`«${p0}» is the past simple of…`,o:uq([v[0],others[0][0],others[1][0],others[2][0]]),e,l:1,ans:v[0]};
+  if(t===3) return {q:`«${v[2]}» is the past participle of…`,o:uq([v[0],others[0][0],others[1][0],others[2][0]]),e,l:2,ans:v[0]};
+  if(t===4){ const k=Math.random()<0.5?1:2; return {q:k===1?`Complete: ${v[0]} – ___ – ${v[2]}`:`Complete: ${v[0]} – ${v[1]} – ___`,o:uq(k===1?[v[1],reg,others[0][1],others[1][1]]:[v[2],reg,v[1]!==v[2]?v[1]:others[0][2],others[1][2],others[2][2]]),e,l:2,ans:k===1?v[1]:v[2]}; }
+  if(t===5) return {q:`Complete: I have never ___ (${v[0]}) that before.`,o:uq([v[2],v[1],v[0],v[0]+'ing',others[0][2],others[1][2]]),e:`After «have» we use the past participle: ${e}`,l:3,ans:v[2]};
+  const sb=pickA(['I','We','They','My friend','Tom']); return {q:`Complete: Yesterday ${sb} ___ (${v[0]}).`,o:uq([sb==='My friend'||sb==='Tom'||sb==='I'?p0:v[1].split(' / ').pop(),v[2]!==v[1]?v[2]:reg,v[0],v[0]+'ing']),e:`Yesterday → past simple: ${e}`,l:2,ans:null}},
  flag:(h,tops)=>{ const c=pickCountry(h,tops); if(!c) return null; const ds=flagDistractors(c,h);
   if(h&&c[1]&&R(0,1)){ const dd=ds.filter(x=>x[1]).slice(0,3); return {q:'Quina és la capital del país d\'aquesta bandera?',o:[c[1],...dd.map(x=>x[1])],e:`És la bandera ${de(c[0])}; la capital és ${c[1]}.`,img:window.FLAGS[c[2]],flag:1,l:3}; }
   return {q:'De quin país és aquesta bandera?',o:[c[0],...ds.slice(0,3).map(x=>x[0])],e:`És la bandera ${de(c[0])}${c[1]?'; la capital és '+c[1]:''}.`,img:window.FLAGS[c[2]],flag:1,l:h?3:tier(c)===1?1:2}},

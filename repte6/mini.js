@@ -119,6 +119,7 @@ window.Mini = (function () {
 
   let G = null, S = null;
   const body = () => $('mini-body');
+  const fx = (ok, title, sub) => setTimeout(() => window.GRFx && GRFx.answer(ok, { silent: true, el: body().firstElementChild, title, sub }), 0);
   const card = inner => `<div class="glass-panel rounded-3xl p-4 sm:p-6">${inner}</div>`;
   const bigBtn = (txt, act, cls = 'from-cyan-500 via-blue-500 to-indigo-600 border-indigo-900 text-white', extra = '') => `<button type="button" data-mact="${act}" ${extra} class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r ${cls} font-display font-black text-base btn-arcade">${txt}</button>`;
   const grey = 'from-slate-200 to-slate-300 border-slate-400 text-slate-700';
@@ -195,7 +196,7 @@ window.Mini = (function () {
     const c = S.cards[S.i], lg = c.lang || 'ca', good = (v === 1) === S.truth;
     if (good) S.ok++;
     rec(`${c.q} → ${S.shown}`, v ? T(lg, 't') : T(lg, 'f'), S.truth ? T(lg, 't') : T(lg, 'f'), good, (c.icon || '') + ' ' + (c.cat || ''));
-    playSFX(good ? 'correct' : 'wrong');
+    playSFX(good ? 'correct' : 'wrong'); fx(good, good ? T(lg, 'ok') : T(lg, 'ko'));
     body().querySelectorAll('[data-mvf]').forEach(b => { b.disabled = true; b.classList.add(b.dataset.mvf === (S.truth ? '1' : '0') ? 'ring-4' : 'opacity-40'); });
     $('m-fb').innerHTML = `<div class="mt-4 p-3 rounded-2xl ${good ? 'bg-emerald-500/10 border border-emerald-400/50' : 'bg-rose-500/10 border border-rose-400/50'}"><p class="font-display font-black ${good ? 'text-emerald-600' : 'text-rose-500'}">${good ? T(lg, 'ok') : T(lg, 'ko')}</p><p class="text-sm text-slate-200">${S.truth ? '' : `${T(lg, 'was')}: <b>${E(c.options[c.answer])}</b>. `}${E(c.info || '')}</p></div><div class="mt-3">${bigBtn(T(lg, 'next') + ' →', 'vfnext')}</div>`;
   }
@@ -285,7 +286,7 @@ window.Mini = (function () {
     const c = S.cur; if (c.end) return; const lg = c.lang, b = base(k, lg);
     if (letters(c.w).some(ch => base(ch, lg) === b)) { c.got.add(b); playSFX('click'); } else { c.bad.add(b); c.lives--; playSFX('wrong'); }
     const won = letters(c.w).every(ch => c.got.has(base(ch, lg)));
-    if (won || c.lives <= 0) { c.end = true; if (won) { S.ok++; playSFX('correct'); } rec(c.clue, won ? c.w : `${c.bad.size} errors`, c.w, won, c.lbl); }
+    if (won || c.lives <= 0) { c.end = true; if (won) { S.ok++; playSFX('correct'); } fx(won, won ? T(lg, 'ok') : `${T(lg, 'was')}: ${c.w}`); rec(c.clue, won ? c.w : `${c.bad.size} errors`, c.w, won, c.lbl); }
     hangRender();
   }
 
@@ -310,12 +311,12 @@ window.Mini = (function () {
       <div class="flex justify-center"><button type="button" data-mact="scrclear" class="px-4 py-2 rounded-xl mj-w border-2 border-slate-200 text-slate-600 text-sm font-bold">⌫ ${T(lg, 'clear')}</button></div>`}`);
   }
   function scrTile(id) {
-    const c = S.cur; if (c.end) return; const t = c.tiles.find(x => x.id === id); if (!t || c.picked.includes(t)) return;
+    const c = S.cur, lg = c.lang; if (c.end) return; const t = c.tiles.find(x => x.id === id); if (!t || c.picked.includes(t)) return;
     c.picked.push(t); playSFX('click');
     if (c.picked.length === c.tiles.length) {
       const word = c.up.slice(0, c.fix).join('') + c.picked.map(x => x.ch).join('');
-      if (word === c.up.join('')) { c.end = true; c.won = true; S.ok++; playSFX('correct'); rec(c.clue, c.w, c.w, true, c.lbl); }
-      else { c.tries++; playSFX('wrong'); if (c.tries >= L3(3, 3, 2)) { c.end = true; rec(c.clue, word.toLowerCase(), c.w, false, c.lbl); } else { scrRender(); const s = $('m-slots'); if (s) s.classList.add('animate-shake'); setTimeout(() => { if (S && S.cur === c) { c.picked = []; scrRender(); } }, 600); return; } }
+      if (word === c.up.join('')) { c.end = true; c.won = true; S.ok++; playSFX('correct'); fx(true, T(lg, 'ok')); rec(c.clue, c.w, c.w, true, c.lbl); }
+      else { c.tries++; playSFX('wrong'); if (c.tries >= L3(3, 3, 2)) { c.end = true; fx(false, `${T(lg, 'was')}: ${c.w}`); rec(c.clue, word.toLowerCase(), c.w, false, c.lbl); } else { scrRender(); const s = $('m-slots'); if (s) s.classList.add('animate-shake'); setTimeout(() => { if (S && S.cur === c) { c.picked = []; scrRender(); } }, 600); return; } }
     }
     scrRender();
   }
@@ -344,7 +345,7 @@ window.Mini = (function () {
     c.placed.forEach((p, k) => { if (p.i === k) good++; });
     S.ok += good; S.total += c.items.length;
     rec(c.title + (c.sentence ? ` (${c.sentence})` : ''), c.placed.map(p => p.v).join(' · '), c.items.join(' · '), good === c.items.length, c.lbl);
-    playSFX(good === c.items.length ? 'correct' : 'wrong');
+    playSFX(good === c.items.length ? 'correct' : 'wrong'); fx(good === c.items.length, good === c.items.length ? T(c.lang || 'ca', 'ok') : `${good} / ${c.items.length}`);
     ordRender();
   }
 

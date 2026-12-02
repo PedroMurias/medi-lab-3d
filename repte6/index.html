@@ -121,15 +121,15 @@
         /* Preguntes: targeta i opcions ben clares */
         html[data-theme="light"] #p1-question-card, html[data-theme="light"] #rosco-clue-card, html[data-theme="light"] #screen-login form, html[data-theme="light"] #screen-board .glass-panel { background: rgba(255,255,255,.92) !important; }
         html[data-theme="light"] #p1-question-text, html[data-theme="light"] #rosco-clue-text { color: #0E1B5B !important; }
-        html[data-theme="light"] #p1-options-grid button { background: #FFFFFF !important; border: 2px solid #C9D8F5 !important; border-bottom-width: 4px !important; border-bottom-color: #AFC3EC !important; color: #0E1B5B !important; box-shadow: 0 4px 14px rgba(47,107,255,.10); }
-        html[data-theme="light"] #p1-options-grid button span:last-child { color: #0E1B5B !important; font-weight: 700; }
-        html[data-theme="light"] #p1-options-grid button .opt-letter { background: #FFC93C !important; color: #0E1B5B !important; }
-        html[data-theme="light"] #p1-options-grid button:hover:not(:disabled) { border-color: #2F6BFF !important; background: #F3F7FF !important; }
-        html[data-theme="light"] #p1-options-grid button.opt-ok { background: #E3F8EE !important; border-color: #1DB47A !important; box-shadow: 0 0 0 3px rgba(29,180,122,.25) !important; }
-        html[data-theme="light"] #p1-options-grid button.opt-ok .opt-letter { background: #1DB47A !important; color: #fff !important; }
-        html[data-theme="light"] #p1-options-grid button.opt-ko { background: #FDE8E9 !important; border-color: #E5484D !important; }
-        html[data-theme="light"] #p1-options-grid button.opt-ko .opt-letter { background: #E5484D !important; color: #fff !important; }
-        html[data-theme="light"] #p1-options-grid button.opt-dim { opacity: .55; }
+        html[data-theme="light"] #p1-options-grid > button { background: #FFFFFF !important; border: 2px solid #C9D8F5 !important; border-bottom-width: 4px !important; border-bottom-color: #AFC3EC !important; color: #0E1B5B !important; box-shadow: 0 4px 14px rgba(47,107,255,.10); }
+        html[data-theme="light"] #p1-options-grid > button span:last-child { color: #0E1B5B !important; font-weight: 700; }
+        html[data-theme="light"] #p1-options-grid > button .opt-letter { background: #FFC93C !important; color: #0E1B5B !important; }
+        html[data-theme="light"] #p1-options-grid > button:hover:not(:disabled) { border-color: #2F6BFF !important; background: #F3F7FF !important; }
+        html[data-theme="light"] #p1-options-grid > button.opt-ok { background: #E3F8EE !important; border-color: #1DB47A !important; box-shadow: 0 0 0 3px rgba(29,180,122,.25) !important; }
+        html[data-theme="light"] #p1-options-grid > button.opt-ok .opt-letter { background: #1DB47A !important; color: #fff !important; }
+        html[data-theme="light"] #p1-options-grid > button.opt-ko { background: #FDE8E9 !important; border-color: #E5484D !important; }
+        html[data-theme="light"] #p1-options-grid > button.opt-ko .opt-letter { background: #E5484D !important; color: #fff !important; }
+        html[data-theme="light"] #p1-options-grid > button.opt-dim { opacity: .55; }
         html[data-theme="light"] #p1-feedback-bar { background: #fff !important; border-width: 2px !important; box-shadow: 0 6px 18px rgba(47,107,255,.10); }
         html[data-theme="light"] #p1-feedback-bar.bg-emerald-500\/10 { background: #E3F8EE !important; border-color: #1DB47A !important; }
         html[data-theme="light"] #p1-feedback-bar.bg-rose-500\/10 { background: #FDE8E9 !important; border-color: #E5484D !important; }
@@ -138,10 +138,10 @@
         /* Caixes blanques dels duels i minijocs (el tema clar pinta .bg-white de blau marí) */
         html .mj-w { background:#FFFFFF !important; }
         /* Duels: opcions blanques, lletra groga, verd/vermell en revelar */
-        .d-opt { display:flex; align-items:center; gap:.65rem; width:100%; padding:.85rem 1rem; border-radius:1rem; background:#fff; border:2px solid #C9D8F5; color:#0E1B5B; font-weight:700; font-size:1rem; box-shadow:0 3px 0 #C9D8F5; transition:transform .1s, border-color .15s; }
+        .d-opt { display:flex; align-items:center; gap:.65rem; width:100%; padding:1.1rem 1.2rem; border-radius:1rem; background:#fff; border:2px solid #C9D8F5; color:#0E1B5B; font-weight:700; font-size:clamp(1.1rem,2.6vw,1.4rem); box-shadow:0 3px 0 #C9D8F5; transition:transform .1s, border-color .15s; }
         .d-opt:not([disabled]):hover { border-color:#2F6BFF; }
         .d-opt:not([disabled]):active { transform:translateY(2px); box-shadow:0 1px 0 #C9D8F5; }
-        .d-let { width:1.9rem; height:1.9rem; border-radius:.6rem; background:#FFC93C; color:#0E1B5B; display:flex; align-items:center; justify-content:center; font-family:'Outfit',sans-serif; font-weight:900; flex-shrink:0; }
+        .d-let { width:2.5rem; height:2.5rem; font-size:1.15rem; border-radius:.6rem; background:#FFC93C; color:#0E1B5B; display:flex; align-items:center; justify-content:center; font-family:'Outfit',sans-serif; font-weight:900; flex-shrink:0; }
         .d-ok { background:#E3F8EE !important; border-color:#1DB47A !important; box-shadow:0 3px 0 #1DB47A !important; }
         .d-ok .d-let { background:#1DB47A; color:#fff; }
         .d-ko { background:#FDE8E9 !important; border-color:#E5484D !important; box-shadow:0 3px 0 #E5484D !important; }
@@ -326,13 +326,13 @@
         .question-enter { animation:questionPop .38s cubic-bezier(.2,1.3,.4,1) both; }
         @keyframes questionPop { from{opacity:0;transform:translateY(12px) rotateX(5deg)} to{opacity:1;transform:translateY(0) rotateX(0)} }
         #p1-question-card, #rosco-clue-card { transform-origin:center; }
-        #p1-options-grid button {
+        #p1-options-grid > button {
             background:linear-gradient(135deg,rgba(33,43,82,.96),rgba(18,27,54,.96));
             border-color:rgba(148,163,184,.35);
             box-shadow:0 5px 0 rgba(3,7,18,.38);
         }
-        #p1-options-grid button:hover:not(:disabled) { border-color:#fbbf24; transform:translateY(-3px); box-shadow:0 8px 18px rgba(251,191,36,.12); }
-        #p1-options-grid button span:first-child { background:linear-gradient(145deg,#fbbf24,#f97316); color:#321b0b; box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+        #p1-options-grid > button:hover:not(:disabled) { border-color:#fbbf24; transform:translateY(-3px); box-shadow:0 8px 18px rgba(251,191,36,.12); }
+        #p1-options-grid > button span:first-child { background:linear-gradient(145deg,#fbbf24,#f97316); color:#321b0b; box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
         #p1-question-text { letter-spacing:-.025em; }
         #rosco-ring-container { filter:drop-shadow(0 0 20px rgba(45,212,191,.13)); }
         #rosco-node-0 { }
@@ -674,7 +674,7 @@
                 <img id="p1-question-img" alt="" class="hidden mx-auto mb-1 max-h-64 w-auto rounded-lg shadow-xl ring-1 ring-white/20">
                 <p id="p1-question-credit" class="hidden text-center text-[10px] text-slate-500 mb-4"></p>
                 <div id="p1-question-extra" class="hidden mb-4"></div>
-                <h3 id="p1-question-text" class="font-display font-extrabold text-xl sm:text-2xl md:text-[26px] text-white leading-snug mb-6">
+                <h3 id="p1-question-text" class="font-display font-extrabold text-2xl sm:text-3xl md:text-4xl text-white leading-tight mb-7">
                     Carregant pregunta...
                 </h3>
 
@@ -686,10 +686,10 @@
                 <!-- Banner de Feedback inmediato -->
                 <div id="p1-feedback-bar" class="hidden mt-5 p-4 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-4 transition-all">
                     <div class="text-center sm:text-left">
-                        <p id="p1-feedback-title" class="font-display font-black text-base"></p>
-                        <p id="p1-feedback-desc" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
+                        <p id="p1-feedback-title" class="font-display font-black text-lg sm:text-xl"></p>
+                        <p id="p1-feedback-desc" class="text-sm sm:text-base text-slate-300 mt-0.5"></p>
                     </div>
-                    <button id="btn-p1-next" onclick="nextPhase1Question()" class="w-full sm:w-auto shrink-0 px-6 py-3 rounded-xl bg-white text-slate-950 hover:bg-cyan-100 font-display font-black text-sm tracking-wide btn-arcade border-slate-400">
+                    <button id="btn-p1-next" onclick="nextPhase1Question()" class="w-full sm:w-auto shrink-0 px-7 py-4 rounded-xl bg-white text-slate-950 hover:bg-cyan-100 font-display font-black text-base sm:text-lg tracking-wide btn-arcade border-slate-400">
                         Següent →
                     </button>
                 </div>
@@ -1008,19 +1008,21 @@
         </div>
     </div>
 
-    <script src="q.js?v=29"></script>
-    <script src="content.js?v=29"></script>
-    <script src="flags.js?v=29"></script>
-    <script src="photos.js?v=29"></script>
-    <script src="gen.js?v=29"></script>
-    <script src="gen2.js?v=29"></script>
-    <script src="blocks.js?v=29"></script>
-    <script src="rosco.js?v=29"></script>
-    <script src="en6.js?v=29"></script>
-    <script src="en6_en.js?v=29"></script>
-    <script src="q_llengues6.js?v=29"></script>
-    <script src="q_mates6.js?v=29"></script>
-    <script src="gr.js?v=29"></script>
+    <script src="q.js?v=30"></script>
+    <script src="content.js?v=30"></script>
+    <script src="flags.js?v=30"></script>
+    <script src="photos.js?v=30"></script>
+    <script src="gen.js?v=30"></script>
+    <script src="gen2.js?v=30"></script>
+    <script src="blocks.js?v=30"></script>
+    <script src="fx.js?v=30"></script>
+    <script src="kinds.js?v=30"></script>
+    <script src="rosco.js?v=30"></script>
+    <script src="en6.js?v=30"></script>
+    <script src="en6_en.js?v=30"></script>
+    <script src="q_llengues6.js?v=30"></script>
+    <script src="q_mates6.js?v=30"></script>
+    <script src="gr.js?v=30"></script>
     <script>
         /* =========================================================================
            1. BANCO DE DATOS EDUCATIVO - 6È DE PRIMÀRIA (CATALUNYA)
@@ -1363,7 +1365,7 @@
             btn.classList.toggle('hidden', game.mode === 'retry');
         }
         function startRetryRound() {
-            const cards = game.wrongCards.map(c => { const order = shuffle(c.options.map((t, i) => ({ t, ok: i === c.answer }))); return { ...c, options: order.map(o => o.t), answer: order.findIndex(o => o.ok) }; });
+            const cards = game.wrongCards.map(c => { const base = c.opts0 || c.options; const order = shuffle(base.map((t, i) => ({ t, ok: i === c.answer }))); return { ...c, kind: c.kind === 'tf' ? 'mc' : c.kind, opts0: null, answered: false, chosen: undefined, options: order.map(o => o.t), answer: order.findIndex(o => o.ok) }; });
             if (!cards.length) return;
             playSFX('correct');
             startQuiz('retry', shuffle(cards));
@@ -1776,6 +1778,7 @@
 
         function playSFX(type) {
             if (!game.soundOn) return;
+            if (window.GRFx && (type === 'correct' || type === 'wrong' || type === 'streak')) return GRFx.sound(type === 'correct' ? 'ok' : type === 'wrong' ? 'ko' : 'streak');
             try {
                 ensureAudio();
                 const now = Tone.now();
@@ -1799,6 +1802,7 @@
             } catch (e) { /* Silenciar errores de autoplay */ }
         }
 
+        if (window.GRFx) GRFx.isOn = () => game.soundOn;
         function toggleSound() {
             game.soundOn = !game.soundOn;
             document.getElementById('sound-icon').textContent = game.soundOn ? '🔊' : '🔇';
@@ -1873,13 +1877,13 @@
             if (selModeId === 'equips') {
                 game.teams = teamNames.slice(0, teamCount).map((n, i) => ({ name: (n || '').trim() || 'Equip ' + TEAM_COLORS[i][0], cls: TEAM_COLORS[i][1], score: 0, streak: 0, correct: 0, asked: 0 }));
                 game.teamIdx = 0;
-                startQuiz('equips', buildPhase1Questions(teamCount * 6));
+                startQuiz('equips', Kinds.mix(buildPhase1Questions(teamCount * 6), 'equips'));
             } else if (selModeId === 'cofres') {
-                startQuiz('cofres', buildPhase1Questions(12));
+                startQuiz('cofres', Kinds.mix(buildPhase1Questions(12), 'cofres'));
             } else if (selModeId === 'entrena') {
-                startQuiz('entrena', buildPhase1Questions(trainCount));
+                startQuiz('entrena', Kinds.mix(buildPhase1Questions(trainCount), 'entrena'));
             } else {
-                startQuiz('concurs', buildPhase1Questions(10));
+                startQuiz('concurs', Kinds.mix(buildPhase1Questions(10), 'concurs'));
             }
         }
 
@@ -1945,7 +1949,7 @@
             };
 
             const badge = document.getElementById('p1-cat-badge');
-            badge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border font-display font-extrabold text-xs sm:text-sm ${colorMap[qObj.color] || colorMap.emerald}`;
+            badge.className = `inline-flex items-center gap-2 px-4 py-2 rounded-xl border font-display font-extrabold text-sm sm:text-base ${colorMap[qObj.color] || colorMap.emerald}`;
             badge.innerHTML = `<span>${qObj.icon}</span> ${qObj.cat}`;
 
             document.getElementById('p1-question-text').textContent = qObj.q;
@@ -1956,17 +1960,26 @@
 
             const grid = document.getElementById('p1-options-grid');
             grid.innerHTML = '';
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
             const letters = ['A', 'B', 'C', 'D'];
+            if (qObj.kind && qObj.kind !== 'mc') {
+                Kinds.render(qObj, grid, (ok, text, el) => handlePhase1Answer(null, { ok, text, el }));
+                document.getElementById('p1-feedback-bar').classList.add('hidden');
+                if (game.mode === 'equips') renderTeams();
+                speak(qObj.q, qObj.lang);
+                startPhase1Timer();
+                return;
+            }
 
             qObj.options.forEach((opt, idx) => {
                 const btn = document.createElement('button');
                 btn.id = `p1-opt-${idx}`;
-                btn.className = 'p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-2 border-slate-700/80 hover:border-cyan-400/70 text-left flex items-center gap-3.5 transition-all group btn-arcade border-b-slate-950';
+                btn.className = 'p-5 sm:p-6 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border-2 border-slate-700/80 hover:border-cyan-400/70 text-left flex items-center gap-4 transition-all group btn-arcade border-b-slate-950';
                 btn.innerHTML = `
-                    <span class="opt-letter w-9 h-9 rounded-xl bg-slate-800 group-hover:bg-cyan-500 group-hover:text-slate-950 font-display font-black text-sm text-cyan-300 flex items-center justify-center shrink-0 transition">
+                    <span class="opt-letter w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-800 group-hover:bg-cyan-500 group-hover:text-slate-950 font-display font-black text-lg sm:text-xl text-cyan-300 flex items-center justify-center shrink-0 transition">
                         ${letters[idx]}
                     </span>
-                    <span class="font-semibold text-slate-100 text-sm sm:text-base leading-snug">${escHTML(opt)}</span>
+                    <span class="font-semibold text-slate-100 text-lg sm:text-2xl leading-snug">${escHTML(opt)}</span>
                 `;
                 btn.onclick = () => handlePhase1Answer(idx);
                 grid.appendChild(btn);
@@ -1980,7 +1993,7 @@
 
         function startPhase1Timer() {
             clearInterval(game.p1Timer);
-            const T = game.mode === 'equips' ? curLevel().p1Time + 5 : curLevel().p1Time;
+            const T = (game.mode === 'equips' ? curLevel().p1Time + 5 : curLevel().p1Time) + Kinds.extraTime(game.p1Questions[game.p1Index] || {});
             game.p1TimeLeft = T;
             const ring = document.getElementById('p1-timer-ring');
             const num = document.getElementById('p1-timer-num');
@@ -2011,14 +2024,20 @@
             }, 100);
         }
 
-        function handlePhase1Answer(selectedIdx) {
+        function handlePhase1Answer(selectedIdx, res) {
             clearInterval(game.p1Timer);
             const qObj = game.p1Questions[game.p1Index];
-            const isCorrect = selectedIdx === qObj.answer;
-            qObj.chosen = selectedIdx; if (game.mode === 'equips') qObj.team = curTeam().name;
+            if (qObj.answered) return; qObj.answered = true;
+            const special = qObj.kind && qObj.kind !== 'mc';
+            if (special && !res) { Kinds.timeout(qObj); res = { ok: false, text: null }; }
+            const isCorrect = res ? res.ok : selectedIdx === qObj.answer;
+            if (res) { if (!qObj.opts0) qObj.opts0 = qObj.options.slice(); qObj.chosen = res.ok ? qObj.answer : res.text ? (qObj.options.push(String(res.text)), qObj.options.length - 1) : -1; }
+            else qObj.chosen = selectedIdx;
+            if (game.mode === 'equips') qObj.team = curTeam().name;
 
-            qObj.options.forEach((_, idx) => {
+            if (!special) qObj.options.forEach((_, idx) => {
                 const btn = document.getElementById(`p1-opt-${idx}`);
+                if (!btn) return;
                 btn.disabled = true;
                 btn.classList.remove('hover:bg-slate-800', 'hover:border-cyan-400/70');
 
@@ -2044,7 +2063,7 @@
                 game.p1Streak += 1;
                 if (game.p1Streak > game.p1BestStreak) game.p1BestStreak = game.p1Streak;
                 fbBar.className = 'mt-5 p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-4';
-                fbTitle.className = 'font-display font-black text-base text-emerald-300';
+                fbTitle.className = 'font-display font-black text-lg sm:text-xl text-emerald-300';
                 if (game.mode === 'equips') {
                     const t = curTeam(); t.correct += 1; t.asked += 1; t.streak += 1;
                     const pts = 100 + (t.streak >= 3 ? 50 : 0); t.score += pts;
@@ -2077,19 +2096,26 @@
                 }
                 game.timeBank += bonus;
                 fbBar.className = 'mt-5 p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-4';
-                fbTitle.className = 'font-display font-black text-base text-emerald-300';
+                fbTitle.className = 'font-display font-black text-lg sm:text-xl text-emerald-300';
             } else {
                 game.p1Streak = 0;
                 if (game.mode === 'equips') { const t = curTeam(); t.asked += 1; t.streak = 0; renderTeams(); }
                 playSFX('wrong');
                 fbBar.className = 'mt-5 p-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 flex flex-col sm:flex-row items-center justify-between gap-4';
-                fbTitle.className = 'font-display font-black text-base text-rose-300';
+                fbTitle.className = 'font-display font-black text-lg sm:text-xl text-rose-300';
                 fbTitle.textContent = selectedIdx === -1 ? '⏱️ Temps esgotat!' : '❌ Resposta incorrecta';
             }
 
             fbDesc.textContent = qObj.info;
             fbBar.classList.remove('hidden');
             updatePhase1HUD();
+            {   // efectes com el Dojo: franja, moviment i espurnes (el so ja l'ha fet playSFX)
+                const streak = isCorrect && game.p1Streak > 0 && game.p1Streak % 3 === 0;
+                const sub = isCorrect ? (game.mode === 'concurs' && !noTime ? (streak ? '+10 segons per al Rosco' : '+5 segons per al Rosco') : streak ? `${game.p1Streak} encerts seguits` : '')
+                    : `La resposta era: ${qObj.options[qObj.answer]}`;
+                GRFx.answer(isCorrect, { silent: true, streak, el: document.getElementById('p1-question-card'), from: res && res.el || document.getElementById(`p1-opt-${selectedIdx}`),
+                    title: isCorrect ? (streak ? `Ratxa de ${game.p1Streak}!` : pickA(['Correcte!', 'Molt bé!', 'Genial!', 'Perfecte!'])) : (selectedIdx === -1 && !res ? 'Temps esgotat!' : 'Oh, no és correcte'), sub });
+            }
 
             const nextBtn = document.getElementById('btn-p1-next');
             const last = game.p1Index === game.p1Questions.length - 1;
@@ -2579,10 +2605,10 @@
             showLanding();
         };
     </script>
-    <script src="course.js?v=29"></script>
-    <script src="duel.js?v=29"></script>
-    <script src="notif.js?v=29"></script>
-    <script src="minidata.js?v=29"></script>
-    <script src="mini.js?v=29"></script>
+    <script src="course.js?v=30"></script>
+    <script src="duel.js?v=30"></script>
+    <script src="notif.js?v=30"></script>
+    <script src="minidata.js?v=30"></script>
+    <script src="mini.js?v=30"></script>
 </body>
 </html>
