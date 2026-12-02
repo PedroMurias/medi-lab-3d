@@ -110,7 +110,7 @@ window.Mini = (function () {
   /* =================== JOCS =================== */
   const GAMES = [
     { id: 'parelles', icon: '🃏', name: 'Parelles', desc: 'Troba les parelles: banderes, capitals, verbs, definicions…', avail: () => pairSets().length > 0, hint: 'Tria Medi, Banderes, Capitals, verbs irregulars, sinònims o Mates' },
-    { id: 'penjat', icon: '🪢', name: 'Penjat', desc: 'Endevina la paraula del Rosco lletra a lletra', avail: () => roscoWords(okHang).length >= 5, hint: 'Tria Medi, Català, Castellano o Mates' },
+    { id: 'penjat', icon: '🔤', name: 'Penjat', desc: 'Endevina la paraula del Rosco lletra a lletra', avail: () => roscoWords(okHang).length >= 5, hint: 'Tria Medi, Català, Castellano o Mates' },
     { id: 'vf', icon: '✅', name: 'Vertader o fals', desc: 'És correcta la resposta? Encertar a l\'atzar no puntua', avail: () => true },
     { id: 'lletres', icon: '🔀', name: 'Lletres desordenades', desc: 'Ordena les lletres per trobar la paraula', avail: () => roscoWords(okScr).length >= 6, hint: 'Tria Medi, Català, Castellano o Mates' },
     { id: 'ordena', icon: '📅', name: 'Ordena', desc: 'Línia del temps, nombres, frases i ordre alfabètic', avail: () => ordSets().length > 0, hint: 'Tria Medi, Mates, English, Català o Castellano' },
