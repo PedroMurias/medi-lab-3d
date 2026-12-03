@@ -1,0 +1,1 @@
+window.UTEX={"earth": "assets/d64728dc3d3f.jpg", "earthN": "assets/2da0a690ec9f.jpg", "earthR": "assets/a6a3821c533a.jpg", "moon": "assets/7140483d3c7d.jpg"};

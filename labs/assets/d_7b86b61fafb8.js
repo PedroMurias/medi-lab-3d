@@ -1,0 +1,1 @@
+window.DEMESP={lon0:-11.9,lat1:44.4,st:0.02,w:846,h:501,png:"assets/a351ed2e4245.png"};
