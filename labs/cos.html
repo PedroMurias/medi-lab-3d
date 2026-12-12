@@ -396,10 +396,27 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
 @media (pointer:coarse){#walkJoy{display:block}#walkHint .pc{display:none}#walkHint .mob{display:inline}}
 @media (max-width:860px){#walkHint{top:60px;font-size:12px;max-width:calc(100% - 24px)}#walkX{right:12px;top:106px}#walkV{right:12px;top:150px}#walkJoy{bottom:calc(var(--tb) + 20px);left:16px;width:104px;height:104px}}
 
+/* v13: fricció — cercador ample i llegible, llegenda amb totals, focus visible */
+#top{width:min(1020px,calc(100% - 24px))}
+#qwrap{flex:1 1 360px;min-width:min(360px,52vw)}
+#qsearch{font-size:16px;padding:11px 14px 11px 40px}
+#qres{left:0;right:auto;width:min(480px,calc(100vw - 24px));max-height:min(60vh,520px)}
+#qres button{font-size:16px;padding:11px 12px;min-height:44px}
+#qres button span{overflow-wrap:anywhere}
+#qres em{white-space:normal;text-align:right}
+#pleg{max-width:min(300px,calc(100vw - 24px))}
+#pleg .tot{margin:6px 2px 0;font-size:11.5px;line-height:1.4;color:var(--mu)}
+.pin:focus-visible,#pleg button:focus-visible,#qres button:focus-visible,.q button:focus-visible,#rOpts button:focus-visible,#tools button:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.q button:disabled{cursor:default;opacity:.9}
+.q .fb{line-height:1.45}
+@media (max-width:860px){#top{width:calc(100% - 16px)}#qwrap{min-width:0;flex:1 1 auto}#qres{width:min(480px,calc(100vw - 16px))}#pleg .tot{font-size:10.5px;max-width:170px}}
 .big{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;background:linear-gradient(135deg,var(--cy),var(--bl));color:#03111f}
 </style>
 </head>
-<body class=""><script id="mlux">/* UX comú: pantalla de càrrega + mode lleuger */
+<body class=""><script id="mlux">/* UX comú: pantalla de càrrega amb progrés + mode lleuger (automàtic si l'equip va lent, sempre desactivable a mà) + enllaç a la Ludoteca.
+   S'injecta a index.html i labs/*.html amb tools/add_ux.py. Preferència manual: localStorage mlLitePref='on'|'off'
+   (es respecten les claus antigues mlLite='1' i mlLiteNo='1'). Sense preferència: s'activa sol si el maquinari
+   és modest (<=2 nuclis, <=2 GB, estalvi de dades o WebGL per programari) o si dues mesures seguides donen <26 fps. */
 (function(){
  var FACTS={
   'energia':["Un llamp té prou energia per tenir encesa una bombeta durant mesos.","El Sol envia a la Terra en una hora més energia de la que gastem en un any.","Una bombeta LED gasta unes 8 vegades menys que una d'antiga."],
@@ -414,35 +431,68 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
  var t=(document.title||'').toLowerCase(), F=FACTS[''];
  for(var k in FACTS){ if(k&&t.indexOf(k)>=0){ F=FACTS[k]; break; } }
  var st=document.createElement('style');
- st.textContent='#mlLoad{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#13284a,#050b16 70%);color:#eaf4ff;font-family:"Space Grotesk",system-ui,sans-serif;transition:opacity .6s}'+
+ st.textContent='#mlLoad{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 40%,#13284a,#050b16 70%);color:#eaf4ff;font-family:"Space Grotesk",system-ui,sans-serif;transition:opacity .6s;padding:20px;box-sizing:border-box}'+
  '#mlLoad .r{width:64px;height:64px;border-radius:50%;border:5px solid rgba(0,229,255,.18);border-top-color:#00e5ff;animation:mlspin 1s linear infinite}'+
- '#mlLoad b{font-size:20px;letter-spacing:.5px}#mlLoad p{max-width:min(520px,86vw);text-align:center;font-size:16px;line-height:1.45;margin:0;opacity:.9}#mlLoad small{opacity:.6}'+
+ '#mlLoad b{font-size:20px;letter-spacing:.5px;text-align:center}#mlLoad p{max-width:min(520px,86vw);text-align:center;font-size:16px;line-height:1.45;margin:0;opacity:.9}#mlLoad small{opacity:.65;text-align:center}'+
+ '#mlBar{width:min(420px,84vw);height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#mlBar i{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#00e5ff,#b6ff3b);transition:width .45s ease}'+
+ '#mlPct{font:700 15px "Space Grotesk",system-ui,sans-serif;color:#b6ff3b}'+
  '@keyframes mlspin{to{transform:rotate(360deg)}}'+
  '#mlLite{position:fixed;right:10px;bottom:10px;z-index:70;border:1px solid rgba(0,229,255,.4);background:rgba(6,14,28,.82);color:#cfefff;font:600 12px "Space Grotesk",system-ui,sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}#mlLite.on{background:#1f8a5a;color:#fff;border-color:#7dffb2}'+
- '@media (max-width:1100px){#mlLite{top:14px;bottom:auto;right:8px;width:40px;height:40px;padding:0;font-size:0;border-radius:12px}#mlLite::before{content:"⚡";font-size:18px}#mlLite.on::before{content:"🐢"}}'+
- '#mlToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:9998;background:rgba(6,14,28,.94);color:#fff;border:1px solid rgba(255,210,63,.5);border-radius:14px;padding:10px 14px;font:500 14px "Space Grotesk",system-ui;display:flex;gap:10px;align-items:center;max-width:92vw}#mlToast button{border:0;border-radius:9px;padding:6px 12px;font:700 13px inherit;cursor:pointer}';
+ '#mlLudo{position:fixed;left:10px;bottom:10px;z-index:70;border:1px solid rgba(0,229,255,.4);background:rgba(6,14,28,.82);color:#cfefff;font:600 12px "Space Grotesk",system-ui,sans-serif;padding:6px 11px;border-radius:999px;text-decoration:none;backdrop-filter:blur(4px)}#mlLudo:hover{border-color:#00e5ff;color:#fff}'+
+ '@media (max-width:1100px){#mlLite{top:14px;bottom:auto;right:8px;width:40px;height:40px;padding:0;font-size:0;border-radius:12px}#mlLite::before{content:"⚡";font-size:18px}#mlLite.on::before{content:"🐢"}#mlLudo{left:8px;bottom:8px;padding:6px 9px}}'+
+ /* l'avís de passeig no ha de tapar targetes ni panells: a baix, per sota dels modals i amagat si n'hi ha un d'obert */
+ '#walkLock{top:auto!important;bottom:104px!important;z-index:14!important;max-width:92vw;box-sizing:border-box}'+
+ 'body:has(#menu.show) #walkLock,body:has(#help.show) #walkLock,body:has(#intro) #walkLock{display:none!important}'+
+ '#mlToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:9998;background:rgba(6,14,28,.94);color:#fff;border:1px solid rgba(255,210,63,.5);border-radius:14px;padding:10px 14px;font:500 14px "Space Grotesk",system-ui,sans-serif;display:flex;gap:10px;align-items:center;max-width:92vw;box-sizing:border-box}#mlToast button{border:0;border-radius:9px;padding:6px 12px;font:700 13px inherit;cursor:pointer;flex:none}';
  document.head.appendChild(st);
- var L=document.createElement('div'); L.id='mlLoad'; L.innerHTML='<div class="r"></div><b>Carregant el laboratori…</b><p>💡 <i>Saps que…?</i> '+F[Math.floor(Math.random()*F.length)]+'</p><small>La primera vegada pot trigar una mica.</small>';
- var add=function(){ if(document.body&&!document.getElementById('mlLoad')) document.body.insertBefore(L,document.body.firstChild); };
- if(document.body) add(); else document.addEventListener('DOMContentLoaded',add);
- var hide=function(){ if(!L.parentNode) return; L.style.opacity='0'; setTimeout(function(){ L.remove(); },650); };
- setTimeout(hide,25000);
- var lite=false; try{ lite=localStorage.getItem('mlLite')==='1'; }catch(e){}
+ /* --- pantalla de càrrega amb progrés per fites reals (DOM, load, primers fotogrames) --- */
+ var L=document.createElement('div'); L.id='mlLoad'; L.setAttribute('role','status'); L.setAttribute('aria-label','Carregant el laboratori');
+ L.innerHTML='<div class="r" aria-hidden="true"></div><b>Carregant el laboratori…</b><div id="mlBar" aria-hidden="true"><i></i></div><span id="mlPct">4%</span><p>💡 <i>Saps que…?</i> '+F[Math.floor(Math.random()*F.length)]+'</p><small id="mlStage">Preparant l\'escena 3D… La primera vegada pot trigar una mica.</small>';
+ var pct=4, stage=function(p,txt){ if(p>pct) pct=Math.min(100,p); var bar=L.querySelector('#mlBar i'), pc=L.querySelector('#mlPct'), sg=L.querySelector('#mlStage'); if(bar) bar.style.width=pct+'%'; if(pc) pc.textContent=Math.round(pct)+'%'; if(sg&&txt) sg.textContent=txt; };
+ var add=function(){ if(document.body&&!document.getElementById('mlLoad')) document.body.insertBefore(L,document.body.firstChild); stage(pct); };
+ if(document.body) add(); else document.addEventListener('DOMContentLoaded',function(){ add(); stage(35,'Muntant el laboratori…'); });
+ if(document.readyState!=='loading') stage(35,'Muntant el laboratori…');
+ var creep=setInterval(function(){ if(pct<88) stage(pct+2); },900);
+ var hide=function(){ clearInterval(creep); stage(100,'A punt!'); if(!L.parentNode) return; setTimeout(function(){ L.style.opacity='0'; setTimeout(function(){ L.remove(); },650); },250); };
+ setTimeout(function(){ stage(92,'Encara carregant… si l\'ordinador és modest, el mode lleuger s\'activarà sol.'); },12000);
+ setTimeout(hide,30000); /* mai deixar l'alumne atrapat a la pantalla de càrrega */
+ /* enllaç de tornada a la Ludoteca (tots els labs i el hub) */
+ var addLudo=function(){ if(!document.body||document.getElementById('mlLudo')) return; if(document.querySelector('#hbtns a[href*="Ludoteca-de-Pedro"]')) return; /* el hub ja el porta a la capçalera */ var a=document.createElement('a'); a.id='mlLudo'; a.href='https://pedromurias.github.io/Ludoteca-de-Pedro/'; a.textContent='🏠 Ludoteca'; a.title='Torna a la Ludoteca de Pedro'; a.setAttribute('aria-label','Torna a la Ludoteca de Pedro'); document.body.appendChild(a); };
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addLudo); else addLudo();
+ /* --- mode lleuger --- */
+ var pref=null; try{ pref=localStorage.getItem('mlLitePref'); if(!pref&&localStorage.getItem('mlLite')==='1') pref='on'; if(!pref&&localStorage.getItem('mlLiteNo')==='1') pref='off'; }catch(e){}
+ var lite=pref==='on', auto=false;
  var R=null,S=null,rendered=0;
- function applyLite(on){ lite=on; try{ localStorage.setItem('mlLite',on?'1':'0'); }catch(e){} var b=document.getElementById('mlLite'); if(b){ b.classList.toggle('on',on); b.textContent=on?'🐢 Mode lleuger: sí':'⚡ Mode lleuger'; }
-  if(!R) return; R.__ppr=R.__ppr||R.getPixelRatio(); R.setPixelRatio(on?Math.min(1,R.__ppr)*0.75:R.__ppr); R.shadowMap.enabled=!on; try{ var c=R.domElement; if(c.clientWidth>0&&c.clientHeight>0) R.setSize(c.clientWidth,c.clientHeight,false); }catch(e){}
-  if(S) S.traverse(function(o){ if(o.isLight&&o.castShadow!==undefined){ if(on){ o.userData.__cs=o.castShadow; o.castShadow=false; } else if(o.userData.__cs!=null) o.castShadow=o.userData.__cs; } if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.needsUpdate=true; }); } }); }
+ function applyLite(on,manual){ lite=on; if(manual){ pref=on?'on':'off'; try{ localStorage.setItem('mlLitePref',pref); localStorage.setItem('mlLite',on?'1':'0'); if(on) localStorage.removeItem('mlLiteNo'); }catch(e){} }
+  var b=document.getElementById('mlLite'); if(b){ b.classList.toggle('on',on); b.textContent=on?'🐢 Mode lleuger: sí':'⚡ Mode lleuger'; b.setAttribute('aria-pressed',on?'true':'false'); }
+  if(!R) return; R.__ppr=R.__ppr||R.getPixelRatio(); try{ R.setPixelRatio(on?Math.min(1,R.__ppr)*0.75:R.__ppr); }catch(e){} R.shadowMap.enabled=!on; try{ var c=R.domElement; if(c.clientWidth>0&&c.clientHeight>0) R.setSize(c.clientWidth,c.clientHeight,false); }catch(e){}
+  if(S) S.traverse(function(o){ if(o.isLight&&o.castShadow!==undefined){ if(on){ if(o.userData.__cs===undefined) o.userData.__cs=o.castShadow; o.castShadow=false; } else if(o.userData.__cs!=null) o.castShadow=o.userData.__cs; } if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.needsUpdate=true; }); } }); }
+ function toastAuto(why){ var old=document.getElementById('mlToast'); if(old) old.remove(); var T=document.createElement('div'); T.id='mlToast'; T.setAttribute('role','status');
+  T.innerHTML='<span>🐢 <b>Mode lleuger activat automàticament</b> '+why+'. Es veurà una mica menys nítid, però anirà fluid.</span><button style="background:#24405a;color:#fff">Desfés</button>';
+  document.body.appendChild(T); T.querySelector('button').onclick=function(){ applyLite(false,true); T.remove(); }; setTimeout(function(){ if(T.isConnected) T.remove(); },14000); }
+ function modestHardware(){ try{
+   if(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2) return 'perquè aquest ordinador té poca potència';
+   if(navigator.deviceMemory&&navigator.deviceMemory<=2) return 'perquè aquest ordinador té poca memòria';
+   if(navigator.connection&&navigator.connection.saveData) return 'perquè tens activat l\'estalvi de dades';
+   var gl=R&&(R.getContext?R.getContext():null); if(gl){ var ext=gl.getExtension('WEBGL_debug_renderer_info'); var name=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||''):''; if(/swiftshader|llvmpipe|software|basic render/i.test(name)) return 'perquè aquest ordinador dibuixa el 3D per programari'; }
+  }catch(e){} return null; }
  window.__LITE=function(renderer,scene){ R=renderer; S=scene;
-  var orig=R.render.bind(R); R.render=function(a,b){ orig(a,b); if(++rendered===2) setTimeout(hide,400); };
-  var b=document.createElement('button'); b.id='mlLite'; b.type='button'; b.onclick=function(){ applyLite(!lite); }; document.body.appendChild(b);
-  if(lite) setTimeout(function(){ applyLite(true); },1500); else applyLite(false);
-  /* detecció automàtica: només si va lent de veritat (dues mesures seguides, amb el lab ja carregat i sense finestres obertes) */
-  var busy=function(){ if(document.hidden) return true; if(document.getElementById('vIntro')) return true; var els=document.querySelectorAll('div,section,dialog'); for(var k=0;k<els.length;k++){ var e=els[k]; if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed') continue; var t=e.firstElementChild&&e.textContent||''; if(t.length<400&&/Qui ets\?/.test(t)&&e.getBoundingClientRect().width>200&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden') return true; } return false; };
-  var measure=function(cb){ var n=0,t0=performance.now(); (function f(){ n++; if(performance.now()-t0<3000) requestAnimationFrame(f); else cb(n/3); })(); };
-  var ask=function(fps){ var T=document.createElement('div'); T.id='mlToast'; T.innerHTML='🐢 Sembla que va lent ('+Math.round(fps)+' fps). <button style="background:#1f8a5a;color:#fff">Activa el mode lleuger</button><button style="background:#24405a;color:#fff">No</button>'; document.body.appendChild(T); var bs=T.querySelectorAll('button'); bs[0].onclick=function(){ applyLite(true); T.remove(); }; bs[1].onclick=function(){ try{localStorage.setItem('mlLiteNo','1');}catch(e){} T.remove(); }; setTimeout(function(){ T.isConnected&&T.remove(); },12000); };
-  var tries=0; var check=function(){ if(lite) return; try{ if(localStorage.getItem('mlLiteNo')) return; }catch(e){} if(busy()){ if(++tries<20) setTimeout(check,3000); return; } measure(function(a){ if(a>=20) return; setTimeout(function(){ if(busy()){ setTimeout(check,3000); return; } measure(function(b){ if(b<18) ask((a+b)/2); }); },1500); }); };
-  setTimeout(check,10000); };
- window.addEventListener('load',function(){ setTimeout(function(){ if(!R) hide(); },1500); });
+  var orig=R.render.bind(R); R.render=function(a,b){ orig(a,b); rendered++; if(rendered===1) stage(82,'Dibuixant la primera escena…'); if(rendered===2) setTimeout(hide,400); };
+  var b=document.createElement('button'); b.id='mlLite'; b.type='button'; b.title='Mode lleuger: menys resolució i sense ombres perquè vagi fluid en ordinadors modestos'; b.setAttribute('aria-label','Activa o desactiva el mode lleuger'); b.onclick=function(){ applyLite(!lite,true); }; document.body.appendChild(b);
+  if(lite){ applyLite(true); return; }
+  if(pref==='off'){ applyLite(false); return; } /* l'usuari ja ha dit que no: no insistir */
+  applyLite(false);
+  var modest=modestHardware();
+  if(modest){ auto=true; applyLite(true); toastAuto(modest); return; }
+  /* detecció per fps: dues mesures seguides per sota de 26 fps, amb el lab carregat i sense finestres obertes.
+     En equips ràpids (60 fps) no s'activa mai; si s'activa, l'avís permet desfer-ho i la tria queda guardada. */
+  var busy=function(){ if(document.hidden) return true; if(document.getElementById('vIntro')||document.getElementById('mlLoad')) return true; var els=document.querySelectorAll('div,section,dialog'); for(var k=0;k<els.length;k++){ var e=els[k]; if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed') continue; var tx=e.firstElementChild&&e.textContent||''; if(tx.length<400&&/Qui ets\?/.test(tx)&&e.getBoundingClientRect().width>200&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden') return true; } return false; };
+  var measure=function(cb){ var n=0,t0=performance.now(); (function f(){ n++; if(performance.now()-t0<2500) requestAnimationFrame(f); else cb(n/2.5); })(); };
+  var tries=0; var check=function(){ if(lite||pref) return; if(busy()){ if(++tries<24) setTimeout(check,2500); return; }
+   measure(function(a){ if(a>=26) return; setTimeout(function(){ if(busy()){ setTimeout(check,2500); return; } measure(function(b2){ if(b2<26&&!lite&&!pref){ auto=true; applyLite(true); toastAuto('perquè anava lent ('+Math.round((a+b2)/2)+' fps)'); } }); },1200); }); };
+  setTimeout(check,4000); };
+ window.__MLITE_STATE=function(){ return {lite:lite,auto:auto,pref:pref,rendered:rendered}; };
+ window.addEventListener('load',function(){ stage(70,'Gairebé a punt…'); setTimeout(function(){ if(!R) hide(); },1500); });
 })();
 </script>
 <canvas id="c"></canvas>
@@ -482,6 +532,7 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
     <input id="search" type="search" placeholder="Filtra la llista…" autocomplete="off">
     <div id="list"></div>
   </div>
+  <p class="credL"><a href="https://pedromurias.github.io/Ludoteca-de-Pedro/" style="color:var(--cy)">🏠 Torna a la Ludoteca</a></p>
   <p class="credL">Model 3D: Z-Anatomy (CC BY-SA 4.0), basat en BodyParts3D © DBCLS (CC BY-SA 2.1 JP). Reduït i adaptat.</p>
 </aside>
 
@@ -662,7 +713,7 @@ let COL={items:[],found:new Set(),title:'Descobriments'};
 function collection(items,title){ COL.items=items; COL.title=title||COL.title; try{ COL.found=new Set(JSON.parse(store('col')||'[]')); }catch(e){ COL.found=new Set(); } updChip(); }
 function discover(k){ if(!COL.items.find(i=>i.k===k)||COL.found.has(k)) return false; COL.found.add(k); store('col',JSON.stringify([...COL.found])); const it=COL.items.find(i=>i.k===k); sfx.found(); toast(`Nou descobriment: <b>${it.n}</b> · ${COL.found.size}/${COL.items.length}`,it.ic||'🔎'); updChip(true);
  const n=COL.found.size, N=COL.items.length; if(n===N){ setTimeout(()=>{ sfx.star(); confetti(140); toast('Col·lecció completa! Ets un crac.','🏆',3500); },600); } else if(n===Math.ceil(N/2)){ setTimeout(()=>{ sfx.star(); toast('Ja tens la meitat! Insígnia de plata.','🥈',3000); },600); } return true; }
-function updChip(pulse){ let c=$('#uxChip'); if(!c){ c=document.createElement('button'); c.id='uxChip'; c.className='glass'; c.title='Els teus descobriments'; ($('#top')||document.body).appendChild(c); c.onclick=openCol; } const s=student(); const n=COL.found.size,N=COL.items.length; c.innerHTML=`<span class="av">${s.av||'🔎'}</span><span class="nm">${s.name||'Descobriments'}</span><i><b style="width:${N?n/N*100:0}%"></b></i><span class="ct">${n}/${N}</span>`; if(pulse){ c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); } }
+function updChip(pulse){ let c=$('#uxChip'); if(!c){ c=document.createElement('button'); c.id='uxChip'; c.className='glass'; c.title='Els teus descobriments'; c.type='button'; ($('#top')||document.body).appendChild(c); c.onclick=openCol; } const s=student(); const n=COL.found.size,N=COL.items.length; c.setAttribute('aria-label','Descobriments: '+n+' de '+N+'. Toca per veure la col·lecció'); c.innerHTML=`<span class="av">${s.av||'🔎'}</span><span class="nm">${s.name||'Descobriments'}</span><i><b style="width:${N?n/N*100:0}%"></b></i><span class="ct">${n}/${N}</span>`; if(pulse){ c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); } }
 function openCol(){ sfx.tap(); let d=$('#uxCol'); if(d) d.remove(); d=document.createElement('div'); d.id='uxCol'; const s=student(); const n=COL.found.size,N=COL.items.length;
  d.innerHTML=`<div class="glass"><button class="hx" aria-label="Tancar">×</button><h2>${s.av||'🔎'} ${s.name?s.name+', ':''}${COL.title.toLowerCase()}</h2><p class="sub">${n} de ${N} · ${n===N?'🏆 Col·lecció completa!':n>=N/2?'🥈 Insígnia de plata':'🥉 Continua explorant'}</p><div class="bar"><b style="width:${N?n/N*100:0}%"></b></div><div class="grid">${COL.items.map(i=>`<div class="it ${COL.found.has(i.k)?'on':''}" data-k="${i.k}"><span>${i.ic||'●'}</span><small>${COL.found.has(i.k)?i.n:'???'}</small></div>`).join('')}</div><div class="row"><button class="mini" id="colName">Canvia el nom</button><button class="mini" id="colReset">Comença de nou</button></div></div>`;
  document.body.appendChild(d); d.querySelector('.hx').onclick=()=>d.remove(); d.onclick=e=>{ if(e.target===d) d.remove(); }; $('#colName').onclick=()=>{ d.remove(); askStudent(true); }; $('#colReset').onclick=()=>{ if(confirm('Vols esborrar els descobriments i tornar a començar?')){ COL.found.clear(); store('col','[]'); updChip(); d.remove(); } };
@@ -1041,6 +1092,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 const $=s=>document.querySelector(s);
+document.querySelectorAll('#tools button[data-tip]').forEach(b=>b.setAttribute('aria-label',b.dataset.tip));
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 /* ================= DATA ================= */
@@ -1165,35 +1217,35 @@ const SENSES={
   labels:[['cornia','Còrnia'],['iris','Pupil·la'],['cristalli','Cristal·lí'],['retina','Retina'],['nervioptic','Nervi òptic'],['parpelles','Parpelles'],['cervell','Cervell']],
   tipsH:"Tingues cura dels ulls",tips:["Revisa la vista sovint per saber si necessites ulleres.","Il·lumina bé la zona d'estudi i descansa la vista mirant lluny.","Redueix el temps que passes davant les pantalles.","Protegeix els ulls amb ulleres de sol a la platja, la neu i l'aigua. Mai miris directament el sol."],
   act:"Activitat 10: explica amb les teves paraules què passa des que la llum entra a la còrnia fins que el cervell la percep. Activitat 13: enumera accions per protegir els ulls.",
-  quiz:[["Per on entra primer la llum a l'ull?",["Per la retina","Per la còrnia","Pel nervi òptic"],1],["Quina part funciona com una lent?",["El cristal·lí","L'iris","La parpella"],0]]},
+  quiz:[["Per on entra primer la llum a l'ull?",["Per la retina","Per la còrnia","Pel nervi òptic"],1,"La còrnia és la part transparent de davant de l'ull: la llum hi entra primer i després passa per la pupil·la i el cristal·lí fins a la retina."],["Quina part funciona com una lent?",["El cristal·lí","L'iris","La parpella"],0,"El cristal·lí canvia de forma per enfocar la imatge sobre la retina, com la lent d'una càmera."]]},
  oida:{grp:'sen',ico:'👂',n:'Oïda',close:['_ext','_con','timpa','_oss','cargol'],wideAt:5,org:"Òrgan: l'orella",parts:['timpa','cargol','nerviauditiu','trompa'],
   intro:"El sentit de l'oïda capta els sons, ens permet identificar-los i saber d'on venen. La part més visible és l'orella externa, que recull els sons i els porta cap al conducte auditiu.",
   steps:[['_ext','L\'orella externa capta el so.'],['_con','El so entra pel conducte auditiu.'],['timpa','Fa vibrar el timpà.'],['_oss','La cadena d\'ossets passa la vibració…'],['cargol','…fins al cargol, on els receptors capten el so.'],['nerviauditiu','El nervi auditiu porta la informació…'],['cervell','…fins al cervell.']],
   labels:[['_ext','Orella externa'],['_con','Conducte auditiu'],['timpa','Timpà'],['_oss',"Cadena d'ossets"],['cargol','Cargol'],['nerviauditiu','Nervi auditiu'],['cervell','Cervell']],
   tipsH:"Tingues cura de les orelles",tips:["Abaixa el volum i fes servir menys estona els auriculars (millor els que cobreixen tota l'orella).","Allunya't dels sons forts, com els altaveus de fires i concerts.","No fiquis objectes dins del conducte auditiu: pots trencar el timpà."],
   act:"Activitat 14: explica amb un dibuix senzill per què ficar objectes a l'orella pot lesionar el timpà.",
-  quiz:[["Quina làmina vibra quan hi arriba el so?",["El cargol","El timpà","La trompa"],1],["On són els receptors que capten els sons?",["Al cargol","A l'orella externa","Al conducte auditiu"],0]]},
+  quiz:[["Quina làmina vibra quan hi arriba el so?",["El cargol","El timpà","La trompa"],1,"El timpà és una làmina fina que vibra amb el so i passa la vibració als ossets de l'orella."],["On són els receptors que capten els sons?",["Al cargol","A l'orella externa","Al conducte auditiu"],0,"Els receptors de l'oïda són dins del cargol: transformen les vibracions en informació per al cervell."]]},
  tacte:{grp:'sen',ico:'✋',n:'Tacte',org:"Òrgan: la pell",parts:['pell'],
   intro:"El sentit del tacte percep la forma i la textura dels objectes, la pressió, la calor i el fred. La pell té milions de receptors minúsculs units a nervis que envien la informació al cervell.",
   steps:[['_dit','Toques un objecte amb la pell.'],['_rec','Els receptors de la pell capten la informació.'],['_ner','Els nervis la porten pel braç…'],['medulla','…passa per la medul·la espinal…'],['cervell','…i arriba al cervell, que la interpreta.']],
   labels:[['_dit','Pell'],['_rec','Receptors'],['_ner','Nervis'],['medulla','Medul·la espinal'],['cervell','Cervell']],
   tipsH:"Tingues cura de la pell",tips:["Renta't amb aigua i sabó suau.","Porta roba adequada per al fred i per a la calor.","Posa't crema de protecció solar: el sol pot cremar la pell."],
   act:"Investiga per què el sol és perjudicial per a la pell. A classe: amb els ulls tancats, endevina objectes (una esponja, una ploma, un préssec) només tocant-los.",
-  quiz:[["Quin és l'òrgan del tacte?",["La mà","La pell","Els dits"],1],["Què NO percep el tacte?",["La calor","Els colors","La pressió"],1]],extra:'skin'},
+  quiz:[["Quin és l'òrgan del tacte?",["La mà","La pell","Els dits"],1,"La pell recobreix tot el cos i hi té els receptors del tacte, no només a les mans."],["Què NO percep el tacte?",["La calor","Els colors","La pressió"],1,"Els colors els capta la vista; el tacte percep la pressió, la temperatura, el dolor i la textura."]],extra:'skin'},
  olfacte:{grp:'sen',ico:'👃',n:'Olfacte',close:['_nar','fossesnasals','_pit'],wideAt:3,org:"Òrgan: el nas",parts:['fossesnasals','nerviolfactiu'],
   intro:"El sentit de l'olfacte capta les olors. Les persones podem reconèixer milers d'olors diferents. És important per sobreviure: per exemple, ens avisa si un aliment està en mal estat.",
   steps:[['_nar','Les olors entren pels orificis nasals.'],['fossesnasals','Arriben a les fosses nasals.'],['_pit','A dalt hi ha la pituïtària groga amb els receptors de l\'olfacte.'],['nerviolfactiu','El nervi olfactiu porta la informació…'],['cervell','…fins al cervell.']],
   labels:[['_nar','Orificis nasals'],['fossesnasals','Fosses nasals'],['_pit','Pituïtària groga (receptors)'],['nerviolfactiu','Nervi olfactiu'],['cervell','Cervell']],
   tipsH:"Saps que…?",tips:["Quan estàs refredat no notes bé el gust del menjar, perquè el nas està tapat.","L'olfacte i el gust treballen junts: el cervell combina les dues informacions."],
   act:"Activitat 11: indica on es troben els receptors de cadascun dels cinc sentits.",
-  quiz:[["On són els receptors de l'olfacte?",["A la pituïtària groga","Als orificis nasals","A la llengua"],0],["Per què és important l'olfacte?",["Per veure-hi millor","Per detectar aliments en mal estat","Per mantenir l'equilibri"],1]]},
+  quiz:[["On són els receptors de l'olfacte?",["A la pituïtària groga","Als orificis nasals","A la llengua"],0,"Els receptors de l'olfacte són a la pituïtària groga, a la part alta de les fosses nasals."],["Per què és important l'olfacte?",["Per veure-hi millor","Per detectar aliments en mal estat","Per mantenir l'equilibri"],1,"L'olfacte ens avisa d'aliments en mal estat i de perills com el fum."]]},
  gust:{grp:'sen',ico:'👅',n:'Gust',close:['llengua','_pap','_ali'],wideAt:2,org:"Òrgan: la llengua",parts:['llengua'],
   intro:"El sentit del gust ens permet identificar els sabors dels aliments. La llengua té papil·les gustatives a la superfície que capten els sabors i els envien al cervell a través de nervis. El sabor que notem és la combinació del gust i l'olfacte.",
   steps:[['_ali','L\'aliment toca la llengua.'],['_pap','Les papil·les gustatives capten el sabor.'],['_ngu','Els nervis porten la informació…'],['cervell','…fins al cervell, que la combina amb l\'olfacte.']],
   labels:[['llengua','Llengua'],['_pap','Papil·les gustatives'],['_ngu','Nervis'],['cervell','Cervell']],
   tipsH:"Saps que…?",tips:["Les papil·les que detecten cada sabor estan repartides per tota la llengua.","Quan mengem, les olors pugen de la boca al nas: per això el gust i l'olfacte van junts."],
   act:"Activitat 11: indica on es troben els receptors de cadascun dels cinc sentits. Investiga: tasta aliments amb el nas tapat i explica què notes.",
-  quiz:[["On són les papil·les gustatives?",["A les dents","A la llengua","Al paladar dur"],1],["Quin sabor té la llimona?",["Àcid","Dolç","Umami"],0]],extra:'sabors'},
+  quiz:[["On són les papil·les gustatives?",["A les dents","A la llengua","Al paladar dur"],1,"Les papil·les gustatives són a la llengua i capten els sabors."],["Quin sabor té la llimona?",["Àcid","Dolç","Umami"],0,"La llimona té sabor àcid, com el vinagre."]],extra:'sabors'},
  snc:{grp:'ner',ico:'🧠',n:'Central',org:"Encèfal i medul·la espinal",
   intro:"El sistema nerviós central està format per l'encèfal i la medul·la espinal. Dirigeix el funcionament de tot l'organisme. L'encèfal té tres parts: el cervell, el cerebel i el tronc de l'encèfal.",
   steps:[['cervell',"Cervell: rep i processa la informació dels estímuls, controla els actes conscients i els pensaments, i guarda la memòria."],['cerebel',"Cerebel: controla l'equilibri i coordina els moviments."],['tronc',"Tronc de l'encèfal: regula la funció dels òrgans interns."],['medulla',"Medul·la espinal: connecta l'encèfal amb els nervis i ordena respostes involuntàries."]],
@@ -1201,7 +1253,7 @@ const SENSES={
   stepsH:"Les parts i què fan",route:"▶ Recorre les parts",
   tipsH:"Saps que…?",tips:["Sovint diem «cervell» a tot l'encèfal, però el cervell només n'és una part.","La medul·la espinal està protegida dins de la columna vertebral."],
   act:"Activitat 4: indica quina funció té la medul·la espinal. Activitat 5: localitza al dibuix les parts de l'encèfal i escriu-ne el nom i la funció.",
-  quiz:[["Quina part controla l'equilibri?",["El cervell","El cerebel","La medul·la"],1],["De què està format el sistema nerviós central?",["De l'encèfal i la medul·la espinal","Dels nervis","Dels músculs"],0]]},
+  quiz:[["Quina part controla l'equilibri?",["El cervell","El cerebel","La medul·la"],1,"El cerebel coordina els moviments i manté l'equilibri."],["De què està format el sistema nerviós central?",["De l'encèfal i la medul·la espinal","Dels nervis","Dels músculs"],0,"El sistema nerviós central és l'encèfal més la medul·la espinal; els nervis formen el perifèric."]]},
  snp:{grp:'ner',ico:'🕸️',n:'Perifèric',org:"Els nervis",
   intro:"El sistema nerviós perifèric està format pels nervis, que arriben a tot el cos. Els nervis estan formats pels axons de les neurones i transmeten la informació amb corrents elèctrics minúsculs, com si fossin cables.",
   steps:[['_dit',"Hi ha nervis que porten informació des dels òrgans dels sentits i altres òrgans…"],['medulla',"…cap al sistema nerviós central."],['_peu',"Altres nervis porten ordres des del sistema nerviós central cap als músculs."],['_nb',"Els nervis mixtos fan les dues coses: porten informació i ordres."]],
@@ -1209,27 +1261,27 @@ const SENSES={
   stepsH:"Com treballen els nervis",
   tipsH:"Saps que…?",tips:["Els nervis arriben fins a la punta dels dits.","Alguns nervis són més llargs que un metre: van de la medul·la fins als peus."],
   act:"Activitat 6: explica com estan formats els nervis i per a què serveixen.",
-  quiz:[["De què estan formats els nervis?",["D'ossos","D'axons de neurones","De sang"],1],["Què fan els nervis mixtos?",["Només porten informació","Porten informació i ordres","Fan moure els ossos"],1]]},
+  quiz:[["De què estan formats els nervis?",["D'ossos","D'axons de neurones","De sang"],1,"Els nervis són feixos d'axons de neurones que transporten la informació."],["Què fan els nervis mixtos?",["Només porten informació","Porten informació i ordres","Fan moure els ossos"],1,"Els nervis mixtos porten la informació dels sentits i també les ordres cap als músculs."]]},
  neurona:{grp:'ner',ico:'✳️',n:'Neurona',org:"El teixit nerviós",extra:'neurona',
   intro:"Les cèl·lules principals del teixit nerviós són les neurones. Es comuniquen entre si per transmetre la informació dels estímuls i les ordres. La informació passa de l'axó d'una neurona a les dendrites de la següent.",
   steps:[],labels:[['cervell','Milers de milions de neurones'],['medulla','Neurones de la medul·la'],['_nb','Axons (nervis)']],
   tipsH:"Saps que…?",tips:["Les neurones no es toquen: es passen la informació amb unes substàncies químiques, els neurotransmissors.","Tenim milers de milions de neurones."],
   act:"Activitat 3: descriu com són les neurones.",
-  quiz:[["Per quina part la neurona envia la informació?",["Per l'axó","Per les dendrites","Pel nucli"],0],["Què fan les dendrites?",["Reben informació","Mouen els músculs","Fabriquen sang"],0]]},
+  quiz:[["Per quina part la neurona envia la informació?",["Per l'axó","Per les dendrites","Pel nucli"],0,"L'axó és la part llarga de la neurona que envia la informació a la neurona següent."],["Què fan les dendrites?",["Reben informació","Mouen els músculs","Fabriquen sang"],0,"Les dendrites reben la informació d'altres neurones i la passen al cos de la neurona."]]},
  voluntari:{grp:'ner',ico:'🏐',n:'Voluntari',org:"Moviment voluntari: atrapar una pilota",
   intro:"Els moviments voluntaris els fem conscientment i hi participa el cervell. Exemple del llibre: una nena veu que li llancen una pilota i l'atrapa. Hi treballen junts els òrgans dels sentits, el sistema nerviós i l'aparell locomotor.",
   steps:[['_ull',"Els ulls veuen que arriba la pilota (estímul)."],['cervell',"El nervi òptic porta la informació al cervell, que la interpreta."],['medulla',"El cervell envia l'ordre, que baixa per la medul·la espinal."],['_nb',"Els nervis porten l'ordre fins als músculs del braç."],['biceps',"Els músculs es contrauen i la nena atrapa la pilota (resposta)."]],
   labels:[['_ull','Ull'],['cervell','Cervell'],['medulla','Medul·la espinal'],['_nb','Nervi del braç'],['biceps','Músculs del braç']],
   tipsH:"Recorda",tips:["Estímul → òrgan dels sentits → sistema nerviós → aparell locomotor → resposta.","Els moviments voluntaris els decideix el cervell."],
   act:"Activitat 7: explica la diferència entre els moviments voluntaris i els reflexos. Proposa un altre exemple que segueixi la mateixa seqüència.",
-  quiz:[["Qui decideix un moviment voluntari?",["La medul·la","El cervell","El cor"],1],["En atrapar la pilota, quin és l'estímul?",["Veure la pilota","Moure el braç","El cervell"],0]]},
+  quiz:[["Qui decideix un moviment voluntari?",["La medul·la","El cervell","El cor"],1,"Els moviments voluntaris els decideix el cervell."],["En atrapar la pilota, quin és l'estímul?",["Veure la pilota","Moure el braç","El cervell"],0,"Veure la pilota és l'estímul; moure el braç per atrapar-la és la resposta."]]},
  reflex:{grp:'ner',ico:'⚡',n:'Reflex',org:"Acte reflex: retirar la mà d'una cosa calenta",
   intro:"Els moviments reflexos els fem de manera involuntària i molt ràpida. Normalment hi intervé la medul·la espinal, que dona l'ordre sense esperar el cervell. Així ens protegim abans de pensar-hi.",
   steps:[['_dit',"Toques una cosa molt calenta: els receptors de la pell ho capten."],['_nb',"Els nervis porten l'avís cap a la medul·la."],['medulla',"La medul·la espinal envia l'ordre de seguida, sense passar pel cervell."],['biceps',"Els músculs del braç retiren la mà ràpidament."],['cervell',"Després, la informació arriba al cervell i notes el dolor."]],
   labels:[['_dit','Pell (receptors)'],['_nb','Nervis del braç'],['medulla','Medul·la espinal'],['biceps','Músculs del braç'],['cervell','Cervell']],
   tipsH:"Altres reflexos",tips:["Tancar els ulls quan alguna cosa s'hi acosta.","Estirar la cama quan el metge et dona un copet sota el genoll.","Esternudar o tossir."],
   act:"Activitat 7: explica la diferència entre els moviments voluntaris i els reflexos.",
-  quiz:[["Quina part dona l'ordre en un acte reflex?",["El cervell","La medul·la espinal","El cerebel"],1],["Com són els actes reflexos?",["Lents i pensats","Involuntaris i molt ràpids","Només de les cames"],1]]},
+  quiz:[["Quina part dona l'ordre en un acte reflex?",["El cervell","La medul·la espinal","El cerebel"],1,"En un acte reflex l'ordre surt de la medul·la espinal, sense esperar el cervell: per això és tan ràpid."],["Com són els actes reflexos?",["Lents i pensats","Involuntaris i molt ràpids","Només de les cames"],1,"Els actes reflexos són involuntaris i molt ràpids: ens protegeixen."]]},
  relacio:{grp:'ner',ico:'🔁',n:'Relació',org:"La funció de relació: estímul i resposta",
   intro:"La funció de relació ens permet rebre informació de l'entorn i del nostre cos, interpretar-la i respondre. Hi participen els òrgans dels sentits, el sistema nerviós i l'aparell locomotor. Tot comença amb un estímul i acaba amb una resposta.",
   steps:[['_ull',"Estímul: un canvi de l'entorn (o del nostre cos) que captem amb els receptors."],['cervell',"El sistema nerviós interpreta la informació."],['medulla',"El sistema nerviós elabora l'ordre i l'envia pels nervis."],['biceps',"Resposta: els músculs s'activen i fem un moviment."]],
@@ -1238,7 +1290,7 @@ const SENSES={
   tipsH:"Dos tipus d'estímuls",tips:["Estímuls externs: venen de fora (llum, so, olor, temperatura, una pilota que s'acosta).","Estímuls interns: venen de dins del cos (set, gana, ganes de dormir, dolor d'estómac).","La resposta pot ser un moviment, però també una sensació o una emoció."],
   extra:'relacio',
   act:"Activitat 7: posa tres exemples d'estímul i la resposta corresponent. Digues si l'estímul és intern o extern i quins òrgans hi participen.",
-  quiz:[["La set és un estímul…",["Extern","Intern","Inexistent"],1],["Quins sistemes participen en la funció de relació?",["Només el digestiu","Òrgans dels sentits, sistema nerviós i aparell locomotor","Només la pell"],1],["Un soroll fort ens fa girar el cap. El soroll és…",["L'estímul","La resposta","El receptor"],0]]},
+  quiz:[["La set és un estímul…",["Extern","Intern","Inexistent"],1,"La set ve de dins del cos: és un estímul intern."],["Quins sistemes participen en la funció de relació?",["Només el digestiu","Òrgans dels sentits, sistema nerviós i aparell locomotor","Només la pell"],1,"Hi participen els òrgans dels sentits, el sistema nerviós i l'aparell locomotor."],["Un soroll fort ens fa girar el cap. El soroll és…",["L'estímul","La resposta","El receptor"],0,"El soroll és l'estímul; girar el cap és la resposta."]]},
  endocri:{grp:'ner',ico:'🧪',n:'Hormones',org:"El sistema endocrí",
   intro:"A més del sistema nerviós, el cos es coordina amb el sistema endocrí. Està format per glàndules que fabriquen hormones, missatgers químics que viatgen per la sang i regulen funcions com el creixement, l'energia o el sucre de la sang. És més lent que el sistema nerviós, però els efectes duren més.",
   steps:[['hipofisi',"Hipòfisi: la «glàndula directora». Regula les altres glàndules i produeix l'hormona del creixement."],['tiroide',"Tiroide: al coll. Regula el ritme del metabolisme, és a dir, quanta energia gastem."],['pancrees',"Pàncrees: fabrica la insulina, que baixa el sucre de la sang."],['suprarenals',"Suprarenals: sobre els ronyons. Fabriquen l'adrenalina, que ens prepara per a l'acció."],['gonades',"Ovaris i testicles: fabriquen les hormones sexuals, responsables dels canvis de la pubertat."]],
@@ -1247,13 +1299,13 @@ const SENSES={
   tipsH:"Nerviós vs endocrí",tips:["Sistema nerviós: missatges elèctrics, molt ràpids i curts (un reflex dura un instant).","Sistema endocrí: missatges químics per la sang, més lents però de llarga durada (el creixement dura anys).","Quan tens por, les suprarenals alliberen adrenalina: el cor batega més de pressa."],
   extra:'endocri',
   act:"Activitat 8: completa una taula amb tres glàndules, l'hormona que fabriquen i la funció que regulen. Activitat 9: explica una diferència entre el sistema nerviós i el sistema endocrí.",
-  quiz:[["Què són les hormones?",["Missatgers químics que viatgen per la sang","Impulsos elèctrics dels nervis","Parts del múscul"],0],["Quina glàndula fabrica la insulina?",["El tiroide","El pàncrees","La hipòfisi"],1],["Quina glàndula dirigeix les altres?",["La hipòfisi","Les suprarenals","El fetge"],0]]},
+  quiz:[["Què són les hormones?",["Missatgers químics que viatgen per la sang","Impulsos elèctrics dels nervis","Parts del múscul"],0,"Les hormones són missatgers químics que viatgen per la sang fins als òrgans."],["Quina glàndula fabrica la insulina?",["El tiroide","El pàncrees","La hipòfisi"],1,"El pàncrees fabrica la insulina, que regula el sucre de la sang."],["Quina glàndula dirigeix les altres?",["La hipòfisi","Les suprarenals","El fetge"],0,"La hipòfisi dirigeix moltes altres glàndules del cos."]]},
  salutn:{grp:'ner',ico:'🛡️',n:'Salut',org:"Tenir cura del sistema nerviós",
   intro:"Els estils de vida saludables cuiden el sistema nerviós. També cal protegir el sistema nerviós central quan fem algunes activitats, perquè es pot danyar en caigudes o accidents. Per exemple, si es danya la medul·la espinal es pot produir una paràlisi de les extremitats.",
   steps:[],labels:[['cervell','Encèfal (protegit pel crani)'],['medulla','Medul·la (protegida per la columna)']],
   tipsH:"Com el cuides",tips:["Menja de manera saludable.","Dorm de nou a onze hores.","Fes exercici físic: ajuda a calmar l'estrès.","Posa't el casc si vas en bici o patinet, o si et porten en moto.","Porta sempre el cinturó de seguretat.","Fes servir proteccions quan practiquis esport.","No et llancis a l'aigua si no saps quina profunditat té."],
   act:"Activitat 12: imagina que un amic va en patinet entre cotxes, sense casc i amb auriculars. Què li explicaries sobre la protecció del sistema nerviós?",
-  quiz:[["Quantes hores hauries de dormir?",["De 5 a 6","De 9 a 11","De 14 a 15"],1],["Què protegeix l'encèfal quan vas en bici?",["El casc","Els guants","Les ulleres"],0]]}
+  quiz:[["Quantes hores hauries de dormir?",["De 5 a 6","De 9 a 11","De 14 a 15"],1,"A la teva edat cal dormir de 9 a 11 hores per créixer i aprendre bé."],["Què protegeix l'encèfal quan vas en bici?",["El casc","Els guants","Les ulleres"],0,"El casc protegeix el crani i, a dins, l'encèfal."]]}
 };
 
 /* ================= RENDERER ================= */
@@ -1381,8 +1433,9 @@ function buildAnchors(){
 const pinEls={};
 function buildPins(){
   for(const id in anchors){const inf=INFO[id];
-    const b=document.createElement('button'); b.className='pin'; b.style.setProperty('--c',KCOL[inf.k]);
-    b.innerHTML='<i></i><span></span>'; b.querySelector('span').textContent=inf.n; b.onclick=e=>{e.stopPropagation();select(id,true);};
+    const b=document.createElement('button'); b.type='button'; b.className='pin'; b.style.setProperty('--c',KCOL[inf.k]);
+    b.setAttribute('aria-label',inf.n+' ('+KNAME[inf.k]+'). Toca per veure la fitxa'); b.title=inf.n;
+    b.innerHTML='<i aria-hidden="true"></i><span></span>'; b.querySelector('span').textContent=inf.n; b.onclick=e=>{e.stopPropagation();select(id,true);};
     $('#pins').appendChild(b); pinEls[id]=b;}
 }
 const ray=new THREE.Raycaster(), tv=new THREE.Vector3(); let frame=0; const occl={};
@@ -1399,7 +1452,7 @@ function updatePins(){
     let vis= show && !pinOff.has(INFO[id].k) && groups[id].some(o=>o.visible) && place(el,A.p);
     if(vis && occl[id]===undefined) occl[id]=false;
     if(vis && occl[id] && selected!==id) vis=false;
-    el.classList.toggle('hide',!vis); el.classList.toggle('on',selected===id);
+    el.classList.toggle('hide',!vis); el.classList.toggle('on',selected===id); el.tabIndex=vis?0:-1; el.setAttribute('aria-hidden',vis?'false':'true');
   }
   /* oclusió: poques comprovacions per fotograma i només amb la càmera quieta (abans totes de cop i anava a batzegades) */
   if(show && performance.now()-lastCamMove>180){ const ids=Object.keys(pinEls); for(let k=0;k<3&&ids.length;k++){ occQ=(occQ+1)%ids.length; const id=ids[occQ]; if(!pinEls[id].classList.contains('hide')||occl[id]) occl[id]=occluded(anchors[id].p,[id]); } }
@@ -1410,12 +1463,23 @@ function updatePins(){
 const pinOff=new Set();
 const LEGN={os:'Ossos',mu:'Músculs',or:'Òrgans',ne:'Sistema nerviós',ci:'Circulatori',pe:'Pell',se:'Sentits'};
 function buildLegend(){
+  /* Comptadors derivats de les dades: la llegenda compta els PUNTS visibles a «Cos» (pinEls) i la
+     col·lecció compta totes les peces del llibre (INFO sense extra). La diferència són les peces dels
+     sentits sense punt a «Cos» (es descobreixen a «Sentits»); la nota ho explica perquè els totals quadrin. */
   const L=$('#pleg'); const cnt={}; for(const id in pinEls){const k=INFO[id].k; cnt[k]=(cnt[k]||0)+1;}
+  const pinTotal=Object.keys(pinEls).length;
+  const colTotal=Object.values(INFO).filter(i=>!i.extra).length;
+  const rest=colTotal-pinTotal;
+  const h=L.querySelector('.h'); if(h) h.textContent='Llegenda · '+pinTotal+' punts';
   for(const k of ['os','mu','or','ne','ci','se','pe']){ if(!cnt[k]) continue;
-    const b=document.createElement('button'); b.dataset.k=k; b.title='Mostra o amaga aquests punts';
-    b.innerHTML=`<i style="background:${KCOL[k]};box-shadow:0 0 6px ${KCOL[k]}"></i><span>${LEGN[k]}</span><em>${cnt[k]}</em>`;
-    b.onclick=()=>{ if(pinOff.has(k)) pinOff.delete(k); else pinOff.add(k); b.classList.toggle('off',pinOff.has(k)); };
+    const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.title='Mostra o amaga aquests punts';
+    b.setAttribute('aria-pressed','true'); b.setAttribute('aria-label','Mostra o amaga els punts de '+LEGN[k]+' ('+cnt[k]+')');
+    b.innerHTML=`<i aria-hidden="true" style="background:${KCOL[k]};box-shadow:0 0 6px ${KCOL[k]}"></i><span>${LEGN[k]}</span><em>${cnt[k]}</em>`;
+    b.onclick=()=>{ if(pinOff.has(k)) pinOff.delete(k); else pinOff.add(k); b.classList.toggle('off',pinOff.has(k)); b.setAttribute('aria-pressed',pinOff.has(k)?'false':'true'); };
     L.appendChild(b); }
+  const note=document.createElement('p'); note.className='tot';
+  note.textContent=rest>0?('+ '+rest+' peces dels sentits a «Sentits» = '+colTotal+' per descobrir a la col·lecció.'):(colTotal+' peces per descobrir a la col·lecció.');
+  L.appendChild(note);
 }
 /* ================= LAYERS UI ================= */
 function buildLayers(){
@@ -1481,7 +1545,7 @@ function buildList(q){
     const items=Object.entries(INFO).filter(([id,i])=>i.k===k&&!!i.extra===!!xx&&groups[id]&&(!nq||norm(i.n).includes(nq)||norm(i.la).includes(nq))).sort((a,b)=>xx?a[1].n.localeCompare(b[1].n,'ca'):0);
     if(!items.length) continue;
     const h=document.createElement('div'); h.className='grp'; h.textContent=t; L.appendChild(h);
-    for(const [id,i] of items){const b=document.createElement('button'); b.dataset.id=id; if(id===selected)b.classList.add('on');
+    for(const [id,i] of items){const b=document.createElement('button'); b.type='button'; b.dataset.id=id; b.setAttribute('aria-label',i.n+', '+KNAME[k]+'. Localitza la peça'); if(id===selected)b.classList.add('on');
       b.innerHTML=`<i style="background:${KCOL[k]};box-shadow:0 0 6px ${KCOL[k]}"></i><span></span><em></em>`;
       b.querySelector('span').textContent=i.n; b.querySelector('em').textContent=i.la;
       b.onclick=()=>{locate(id); if(innerWidth<=860){ $('#left').classList.remove('open'); $('#tLayers').classList.remove('on');}}; L.appendChild(b);}
@@ -1496,7 +1560,7 @@ function qRender(){
   qItems=Object.entries(INFO).filter(([id,i])=>groups[id]&&(norm(i.n).includes(q)||norm(i.la).includes(q)))
     .sort((a,b)=>(!!a[1].extra-!!b[1].extra)||(norm(a[1].n).indexOf(q)-norm(b[1].n).indexOf(q))||a[1].n.length-b[1].n.length).slice(0,10);
   qAct=0; box.innerHTML=''; if(!qItems.length) box.innerHTML='<div class="none">No trobo cap peça amb aquest nom</div>';
-  qItems.forEach(([id,i],n)=>{const b=document.createElement('button'); if(n===0)b.className='act';
+  qItems.forEach(([id,i],n)=>{const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',i.n+', '+(i.tag||KNAME[i.k]).toLowerCase()+'. Localitza la peça'); if(n===0)b.className='act';
     b.innerHTML=`<i style="background:${KCOL[i.k]};box-shadow:0 0 6px ${KCOL[i.k]}"></i><span></span><em></em>`;
     b.querySelector('span').textContent=i.n; b.querySelector('em').textContent=(i.tag||KNAME[i.k]).toLowerCase();
     b.onmousedown=e=>{e.preventDefault();locate(id);}; box.appendChild(b);});
@@ -2024,8 +2088,13 @@ function openSense(k){
   if(S.extra==='endocri') ex.innerHTML=`<div class="sbox"><p class="h">Taula de glàndules</p><div class="sab"><div><b>Hipòfisi</b>hormona del creixement</div><div><b>Tiroide</b>metabolisme</div><div><b>Pàncrees</b>insulina (sucre)</div><div><b>Suprarenals</b>adrenalina</div><div><b>Gònades</b>hormones sexuals</div></div></div><div class="sbox"><p class="h">Insulina i sucre</p><p style="font-size:13px;line-height:1.4">Després de menjar puja el sucre de la sang → el pàncrees allibera insulina → les cèl·lules agafen el sucre i el nivell baixa. Si el pàncrees no fa prou insulina, apareix la diabetis.</p></div>`;
   if(S.extra==='skin') ex.innerHTML=`<div class="sbox"><p class="h">La pell per dins</p><svg class="skin" viewBox="0 0 340 150" font-family="Space Grotesk" font-size="12"><rect x="10" y="20" width="230" height="22" rx="4" fill="#e8b49a"/><rect x="10" y="42" width="230" height="58" fill="#c97f6c"/><rect x="10" y="100" width="230" height="36" rx="4" fill="#f2d39b" opacity=".8"/><path d="M40 98 C60 80 80 70 90 50 M150 98 C140 80 150 65 160 48 M210 98 C200 82 205 66 215 52" stroke="#ffd23f" stroke-width="2.5" fill="none"/><circle cx="90" cy="50" r="6" fill="#00e5ff"/><circle cx="160" cy="48" r="6" fill="#00e5ff"/><circle cx="215" cy="52" r="6" fill="#00e5ff"/><path d="M40 98 L20 140 M150 98 L150 140" stroke="#ffd23f" stroke-width="3"/><text x="250" y="35" fill="#e6f1ff">Epidermis</text><text x="250" y="72" fill="#e6f1ff">Dermis</text><text x="250" y="122" fill="#e6f1ff">Greix</text><text x="96" y="16" fill="#00e5ff">receptors</text><text x="160" y="145" fill="#ffd23f">nervis → cervell</text></svg></div>`;
   const q=$('#sQuiz'); q.innerHTML='';
-  S.quiz.forEach(([qq,opts,ok])=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<p></p>'; d.querySelector('p').textContent=qq; const fb=document.createElement('div'); fb.className='fb';
-    opts.forEach((o,i)=>{const b=document.createElement('button'); b.textContent=o; b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.classList.remove('ok','ko')); b.classList.add(i===ok?'ok':'ko'); fb.textContent=i===ok?'Molt bé!':'Torna-ho a provar.'; fb.style.color=i===ok?'var(--li)':'var(--rd)';}; d.appendChild(b);});
+  /* Un sol intent per pregunta: en respondre es bloquegen les opcions, es marca la correcta i
+     s'explica el perquè. Així no es pot encertar per eliminació provant-les totes sense cost;
+     per tornar-hi cal rellegir el recorregut i reobrir el sentit. */
+  S.quiz.forEach(([qq,opts,ok,expl])=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<p></p>'; d.querySelector('p').textContent=qq; const fb=document.createElement('div'); fb.className='fb'; fb.setAttribute('role','status'); let done=false;
+    opts.forEach((o,i)=>{const b=document.createElement('button'); b.type='button'; b.textContent=o; b.onclick=()=>{ if(done) return; done=true;
+      d.querySelectorAll('button').forEach((x,j)=>{ x.disabled=true; x.classList.toggle('ok',j===ok); if(j===i&&i!==ok) x.classList.add('ko'); });
+      fb.textContent=(i===ok?'Molt bé! ':'No és «'+o+'». La resposta és «'+opts[ok]+'». ')+(expl||''); fb.style.color=i===ok?'var(--li)':'#ff8a9c'; }; d.appendChild(b);});
     d.appendChild(fb); q.appendChild(d);});
   buildSensePins(); senseMats(); frameSense('close');
   setTimeout(()=>{ if((mode==='sentits'||mode==='nervios')&&routeT<0&&SENSES[sense].steps.length) playRoute(); },1400);
@@ -2034,15 +2103,15 @@ function buildSensePins(){
   const wrap=$('#spins'); wrap.innerHTML=''; spinEls.length=0;
   const S=SENSES[sense], A=senseAnch[sense];
   const stepIdx=Object.fromEntries(S.steps.map(([a],i)=>[a,i]));
-  S.labels.forEach(([a,txt])=>{ if(!A[a]) return; const b=document.createElement('button'); b.className='pin spin'; b.style.setProperty('--c','#00e5ff');
+  S.labels.forEach(([a,txt])=>{ if(!A[a]) return; const b=document.createElement('button'); b.type='button'; b.className='pin spin'; b.setAttribute('aria-label',txt); b.style.setProperty('--c','#00e5ff');
     const n=stepIdx[a]; b.innerHTML=`<s class="ld"></s><i>${n!==undefined?n+1:''}</i><span></span>`; b.querySelector('span').textContent=txt;
     b.onclick=()=>{const id=a.startsWith('_')?(a==='_oss'?OSSETS[0]:a==='_dit'||a==='_rec'?'pell':a==='_pit'||a==='_nar'?'fossesnasals':a==='_pap'?'llengua':a==='_ner'||a==='_ngu'||a==='_nb'||a==='_nc'?'nervis':a==='_ull'?'iris':null):a; if(id&&INFO[id]) select(id,false); if(n!==undefined) hlStep(n);};
     wrap.appendChild(b); spinEls.push({el:b,p:A[a],step:n});});
-  if(sense==='gust') (A._papAll||[]).forEach(p=>{const b=document.createElement('button'); b.className='pin'; b.style.setProperty('--c','#b6ff3b'); b.innerHTML='<i style="width:8px;height:8px"></i>'; b.style.pointerEvents='none'; wrap.appendChild(b); spinEls.push({el:b,p});});
+  if(sense==='gust') (A._papAll||[]).forEach(p=>{const b=document.createElement('button'); b.className='pin'; b.style.setProperty('--c','#b6ff3b'); b.innerHTML='<i style="width:8px;height:8px"></i>'; b.style.pointerEvents='none'; b.tabIndex=-1; b.setAttribute('aria-hidden','true'); wrap.appendChild(b); spinEls.push({el:b,p});});
 }
 function updateSensePins(){
   const placed=[];
-  for(const s of spinEls){ const ok=place(s.el,s.p); s.el.classList.toggle('hide',!ok); s.el.classList.toggle('act',s.step!==undefined&&s.step===curStep);
+  for(const s of spinEls){ const ok=place(s.el,s.p); s.el.classList.toggle('hide',!ok); if(s.el.getAttribute('aria-hidden')!=='true'||ok) s.el.tabIndex=ok?0:-1; s.el.classList.toggle('act',s.step!==undefined&&s.step===curStep);
     const sp=s.el.querySelector('span'); if(!sp) continue; if(!ok){continue;}
     let x=(tv.x*.5+.5)*innerWidth, y=(-tv.y*.5+.5)*innerHeight, dy=0;
     for(let k=0;k<6;k++){ const hit=placed.find(q=>Math.abs(q.x-x)<150&&Math.abs(q.y-(y+dy))<22); if(!hit) break; dy+=24; }
@@ -2163,11 +2232,11 @@ function nextQ(){
     shuf(S.steps.map((s,i)=>[i,s[1]])).forEach(([i,t])=>{ const b=addOpt('',t,()=>ordTap(i,b)); });
   }
 }
-function addOpt(letter,text,fn){const b=document.createElement('button'); b.innerHTML='<i></i><span></span>'; b.querySelector('i').textContent=letter; b.querySelector('span').textContent=text; b.onclick=()=>{ if(!rLocked&&!b.disabled) fn(b); }; $('#rOpts').appendChild(b); return b;}
+function addOpt(letter,text,fn){const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label',(letter?('Opció '+letter+': '):'')+text); b.innerHTML='<i></i><span></span>'; b.querySelector('i').textContent=letter; b.querySelector('span').textContent=text; b.onclick=()=>{ if(!rLocked&&!b.disabled) fn(b); }; $('#rOpts').appendChild(b); return b;}
 function answer(ok,val){
   const btns=[...document.querySelectorAll('#rOpts button')];
   if(rGame==='nom'){ const right=INFO[rCur].n; btns.forEach(b=>{const t=b.querySelector('span').textContent; if(t===right) b.classList.add('ok'); else if(!ok&&t===INFO[val].n) b.classList.add('ko'); b.disabled=true;});
-    if(ok){rScore+=1; fb('Molt bé! És '+right+'. '+INFO[rCur].t,true);} else fb('No és '+INFO[val].n+'. És '+right+'.',false); }
+    if(ok){rScore+=1; fb('Molt bé! És '+right+'. '+INFO[rCur].t,true);} else fb('No és '+INFO[val].n+'. És '+right+'. '+INFO[rCur].t,false); }
   if(rGame==='muscul'){ const r=rig[rCur], nm=l=>cap1(uniqNames(l).split(', ')[0]), right=nm(r.con);
     btns.forEach(b=>{const t=b.querySelector('span').textContent; if(t===right) b.classList.add('ok'); else if(!ok&&t===val) b.classList.add('ko'); b.disabled=true;});
     r.con.forEach(m=>m.material=MOV.con); r.str.forEach(m=>m.material=MOV.str);
@@ -2182,13 +2251,14 @@ function trobaPick(id){
   if(id===rCur){ const pts=rTries===0?1:.5; rScore+=pts; selected=rCur; applyAll(); flashT=performance.now(); fb(rTries===0?'Molt bé! Aquest és '+tgt.n+'.':'Ara sí! Mig punt.',true); rLocked=true; doneQ(); return; }
   rTries++;
   const tn= id&&INFO[id]? INFO[id].n : 'res';
-  if(rTries>=2){ selected=rCur; applyAll(); flashT=performance.now(); focusOn(rCur); fb(`Has tocat ${tn}. ${tgt.n} és la peça que brilla.`,false); rLocked=true; doneQ(); }
-  else fb(`Has tocat ${tn}. Torna-ho a provar!`,false);
+  if(rTries>=2){ selected=rCur; applyAll(); flashT=performance.now(); focusOn(rCur); fb(`Has tocat ${tn}. ${tgt.n} és la peça que brilla. ${tgt.t}`,false); rLocked=true; doneQ(); }
+  else fb(`Has tocat ${tn}. Pista: ${tgt.n} és ${{os:'un os',mu:'un múscul',or:'un òrgan intern',ne:'part del sistema nerviós',ci:'part del sistema circulatori',se:'part d\'un òrgan dels sentits',pe:'la pell'}[tgt.k]||'una peça del cos'}. Segon intent: val mig punt.`,false);
 }
 function ordTap(i,b){
   if(i===ordNext){ b.classList.add('ok'); b.disabled=true; b.querySelector('i').textContent=i+1; ordNext++; hlStep(i);
     const S=SENSES[rCur]; if(ordNext>=S.steps.length){ const pts=Math.max(0,1-ordMist*.25); rScore+=pts; fb(ordMist===0?'Perfecte! Mira el recorregut al cos.':`Fet amb ${ordMist} error${ordMist>1?'s':''}. Mira el recorregut al cos.`,ordMist===0); rLocked=true; playRoute(); doneQ(); }
-  } else { ordMist++; b.classList.remove('ko'); void b.offsetWidth; b.classList.add('ko'); fb('Aquest pas no va ara. Pensa què passa primer.',false); setTimeout(()=>b.classList.remove('ko'),600); }
+  } else { ordMist++; b.disabled=true; /* l'opció errònia queda bloquejada: eliminar-la costa 0,25 punts, no és gratis */
+    b.classList.remove('ko'); void b.offsetWidth; b.classList.add('ko'); fb('Aquest pas no va ara (−0,25 punts). Pensa què passa primer en el recorregut.',false); }
 }
 function endGame(){
   repAnim=false; clearInterval(rTimer); stopRoute(); selected=null; flashT=-1; if(rGame==='muscul'){setBend(0,true);} 

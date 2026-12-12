@@ -23,7 +23,7 @@
 #prompt{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:6;padding:12px 20px;display:none;font-size:17px;cursor:pointer;text-align:center}
 #prompt.show{display:block}
 #prompt b{color:var(--li)}
-#menu{position:fixed;inset:0;z-index:15;display:none;background:rgba(3,7,18,.92);overflow:auto}
+#menu{position:fixed;inset:0;z-index:35;display:none;background:rgba(3,7,18,.92);overflow:auto}
 #menu.show{display:block}
 #menu .in{max-width:980px;margin:0 auto;padding:60px 18px 40px}
 #menu .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -31,6 +31,9 @@
 #menu a:hover{transform:translateY(-3px);border-color:var(--cy)}
 #menu .ic{font-size:36px}#menu .u{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cy)}#menu h3{margin:0;font-size:19px}#menu p{margin:0;color:#cfdcf0;font-size:14px;line-height:1.4}
 #menu .x{position:fixed;top:14px;right:16px}
+body:has(#menu.show) #walkLock,body:has(#menu.show) #prompt{display:none!important}
+#hbtns a{text-decoration:none;display:inline-flex;align-items:center}
+#menu .ludo{display:block;text-align:center;margin:18px auto 0;color:var(--cy);font-weight:600;background:none;border:0;padding:8px}
 #fade{position:fixed;inset:0;background:#030712;opacity:0;pointer-events:none;z-index:50;transition:opacity .5s}
 #fade.on{opacity:1}
 #loading{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#030712;color:var(--cy);font-family:Orbitron;letter-spacing:.2em}
@@ -42,10 +45,10 @@
 <canvas id="c"></canvas>
 <div id="loading"><i></i>CARREGANT EL LABORATORI…</div>
 <div id="hdr" class="glass"><b>MEDI·LAB 6è</b><small>Laboratori central · tria una porta i investiga</small></div>
-<div id="hbtns"><button id="bWalk">🚶 Passeja</button><button id="bMenu">📋 Tots els temes</button></div>
+<div id="hbtns"><a class="hbtn" href="https://pedromurias.github.io/Ludoteca-de-Pedro/" aria-label="Torna a la Ludoteca de Pedro">🏠 Ludoteca</a><button id="bWalk">🚶 Passeja</button><button id="bMenu">📋 Tots els temes</button></div>
 <div id="prompt" class="glass"></div>
 <div id="intro"><div class="box glass"><h1>LABORATORI CENTRAL</h1><p>Benvingut o benvinguda al laboratori de <b>Coneixement del Medi</b>. Cada porta et porta a un tema del llibre: entra-hi per <b>aprendre i investigar</b> en 3D.</p><p class="keys">🖱️ Arrossega per mirar · ⌨️ fletxes o WASD per caminar · ⇧ córrer · Espai saltar · E o clic a la porta per entrar<br>📱 Al mòbil: palanca per caminar i toca la porta</p><p class="keys" style="font-size:11px">Models 3D de la sala: Sci-Fi Essentials Kit de Quaternius (CC0).</p><button class="go" id="goBtn">🔬 Entra al laboratori</button></div></div>
-<div id="menu"><button class="hbtn x" id="menuX">✕ Tanca</button><div class="in"><h2 style="font-family:Orbitron;color:var(--cy);margin:0 0 16px">Tots els temes</h2><div class="grid" id="mGrid"></div></div></div>
+<div id="menu"><button class="hbtn x" id="menuX">✕ Tanca</button><div class="in"><h2 style="font-family:Orbitron;color:var(--cy);margin:0 0 16px">Tots els temes</h2><div class="grid" id="mGrid"></div><a class="ludo" href="https://pedromurias.github.io/Ludoteca-de-Pedro/">🏠 Torna a la Ludoteca de Pedro</a></div></div>
 <div id="fade"></div>
 <script>/*WALKJS*/</script>
 <script>/*HUBASSETS*/</script>
@@ -148,7 +151,7 @@ function walkStart(){ $('#intro')?.remove(); walking=true; ceil.visible=true; sc
   onTick:()=>{} }); }
 function overview(){ ceil.visible=false; camera.fov=50; camera.updateProjectionMatrix(); camera.position.set(0,15,14); controls.target.set(0,1,0); controls.enabled=true; controls.update(); }
 $('#goBtn').onclick=walkStart; $('#bWalk').onclick=()=>{ if(walking) Walk.stop(); else walkStart(); };
-$('#bMenu').onclick=()=>$('#menu').classList.add('show'); $('#menuX').onclick=()=>$('#menu').classList.remove('show');
+$('#bMenu').onclick=()=>{ $('#prompt').classList.remove('show'); const wl=document.getElementById('walkLock'); if(wl) wl.style.display='none'; $('#menu').classList.add('show'); }; $('#menuX').onclick=()=>$('#menu').classList.remove('show');
 addEventListener('keydown',e=>{ if(e.key.toLowerCase()==='e'&&near>=0&&walking) enter(near); if(e.key==='Escape') $('#menu').classList.remove('show'); });
 let near=-1; $('#prompt').onclick=()=>{ if(near>=0) enter(near); };
 /* bucle */
