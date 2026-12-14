@@ -202,7 +202,9 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
 
 </style>
 </head>
-<body><script id="mlux">/* UX comú: pantalla de càrrega amb progrés + mode lleuger (automàtic si l'equip va lent, sempre desactivable a mà) + enllaç a la Ludoteca.
+<body><script id="mlux">/* UX comú: pantalla de càrrega amb progrés + mode lleuger (automàtic si l'equip va lent, sempre desactivable a mà) + enllaç a la Ludoteca
+   + capa de claredat (panells menys foscos, botons grans de 44px, focus visible) + pastilla d'objectiu en una frase
+   + cercador per a les llistes llargues del panell (.leg amb 7+ botons).
    S'injecta a index.html i labs/*.html amb tools/add_ux.py. Preferència manual: localStorage mlLitePref='on'|'off'
    (es respecten les claus antigues mlLite='1' i mlLiteNo='1'). Sense preferència: s'activa sol si el maquinari
    és modest (<=2 nuclis, <=2 GB, estalvi de dades o WebGL per programari) o si dues mesures seguides donen <26 fps. */
@@ -232,7 +234,7 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
  /* l'avís de passeig no ha de tapar targetes ni panells: a baix, per sota dels modals i amagat si n'hi ha un d'obert */
  '#walkLock{top:auto!important;bottom:104px!important;z-index:14!important;max-width:92vw;box-sizing:border-box}'+
  'body:has(#menu.show) #walkLock,body:has(#help.show) #walkLock,body:has(#intro) #walkLock{display:none!important}'+
- '#mlToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:9998;background:rgba(6,14,28,.94);color:#fff;border:1px solid rgba(255,210,63,.5);border-radius:14px;padding:10px 14px;font:500 14px "Space Grotesk",system-ui,sans-serif;display:flex;gap:10px;align-items:center;max-width:92vw;box-sizing:border-box}#mlToast button{border:0;border-radius:9px;padding:6px 12px;font:700 13px inherit;cursor:pointer;flex:none}';
+ '#mlToast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:9998;background:rgba(6,14,28,.94);color:#fff;border:1px solid rgba(255,210,63,.5);border-radius:14px;padding:10px 14px;font:500 14px "Space Grotesk",system-ui,sans-serif;display:flex;gap:10px;align-items:center;max-width:92vw;box-sizing:border-box}#mlToast button{border:0;border-radius:9px;padding:6px 12px;font:700 13px inherit;cursor:pointer;flex:none}'+/* ===== Capa de claredat: pantalles menys fosques i planes ===== */+':root{--mu:#b9cde6}'+'#mlLoad{background:radial-gradient(circle at 50% 38%,#1e3d6e,#0a1729 72%)}'+'.glass{background:linear-gradient(165deg,rgba(27,50,88,.97),rgba(15,30,56,.97));border-color:rgba(125,222,255,.42);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}'+'.sbox,.hud div,#card .facts div,.st,.hc,.hpage details{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13)}'+'#modes{background:rgba(18,36,64,.97);border-color:rgba(125,222,255,.42)}'+'.pin span{font-size:13px;padding:3px 9px;background:rgba(8,20,40,.94)}'+'#panel .lead{font-size:15px}'+'#panel p.t,#card p{color:#e8f2ff}'+/* ===== Botons grans i clars: 44px tàctils, premsa visible, focus groc ===== */+'#modes button{min-height:54px;font-size:13px}'+'.pill{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:15px}'+'.mini{min-height:38px;font-size:13px;padding:8px 12px;color:#d7e6fa}'+'.sub button{min-height:50px;font-size:13px}'+'.q button{min-height:46px;font-size:15px;padding:11px 12px}'+'#rOpts button{min-height:50px;font-size:16px}'+'.htabs button{min-height:42px;font-size:14px}'+'.big{min-height:48px;font-size:16px}'+'.leg button{min-height:40px;font-size:15px}'+'#helpBtn{width:44px;height:44px;font-size:20px}'+'.hgo{min-height:52px}'+'button{transition:transform .08s ease,background-color .15s ease,border-color .15s ease}'+'button:active{transform:scale(.96)}'+'button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}'+'#mlLite,#mlLudo{min-height:38px;font-size:13px;align-items:center}'+/* ===== Pastilla d'objectiu ===== */+'#mlObj{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:64;max-width:min(680px,94vw);display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(24,52,92,.97),rgba(14,32,60,.97));border:1px solid rgba(255,210,63,.65);border-radius:16px;padding:11px 12px 11px 16px;color:#fff;font:600 16px/1.4 "Space Grotesk",system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.5)}'+'#mlObj button{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:17px;cursor:pointer}'+'body:has(#help.show) #mlObj,body.walking #mlObj{display:none}'+'@media (max-width:860px){#mlObj{top:64px;font-size:15px}}'+/* ===== Cercador de llistes llargues ===== */+'.mlSearch{width:100%;min-height:44px;border-radius:12px;border:1px solid rgba(125,222,255,.5);background:rgba(255,255,255,.08);color:#fff;font:500 15px "Space Grotesk",system-ui,sans-serif;padding:9px 12px;margin:0 0 8px;box-sizing:border-box}'+'.mlSearch::placeholder{color:#b9cde6}'+'.mlNone{font-size:14px;color:#ffd23f;margin:2px 0 6px}';
  document.head.appendChild(st);
  /* --- pantalla de càrrega amb progrés per fites reals (DOM, load, primers fotogrames) --- */
  var L=document.createElement('div'); L.id='mlLoad'; L.setAttribute('role','status'); L.setAttribute('aria-label','Carregant el laboratori');
@@ -248,6 +250,36 @@ body.walking #panel{display:none!important}body.walking #c{cursor:move}
  /* enllaç de tornada a la Ludoteca (tots els labs i el hub) */
  var addLudo=function(){ if(!document.body||document.getElementById('mlLudo')) return; if(document.querySelector('#hbtns a[href*="Ludoteca-de-Pedro"]')) return; /* el hub ja el porta a la capçalera */ var a=document.createElement('a'); a.id='mlLudo'; a.href='https://pedromurias.github.io/Ludoteca-de-Pedro/'; a.textContent='🏠 Ludoteca'; a.title='Torna a la Ludoteca de Pedro'; a.setAttribute('aria-label','Torna a la Ludoteca de Pedro'); document.body.appendChild(a); };
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addLudo); else addLudo();
+ /* --- pastilla d'objectiu: una frase, sense necessitar explicació del mestre --- */
+ var OBJ=[['gran repte','Respon bé les preguntes de totes les unitats i puja l\'escala de punts fins al cim.'],
+ ['ecosistem','Explora cada ecosistema i descobreix qui menja qui a les cadenes alimentàries.'],
+ ['adolesc','Mou l\'edat i descobreix com canvia el cos durant l\'adolescència.'],
+ ['ciutadania','Descobreix com ens governem: les institucions i la Unió Europea.'],
+ ['contempor','Viatja de 1789 fins avui i posa en ordre els grans fets de la història.'],
+ ['energia','Descobreix què és l\'energia, com es transforma i d\'on surt.'],
+ ['espanya','Recorre Espanya i Europa: comunitats, rius, climes i paisatges.'],
+ ['univers','Explora la Via Làctia, les estrelles, els planetes i la Lluna.'],
+ ['cos','Descobreix les 56 peces del cos humà: ossos, músculs, òrgans i sentits.']];
+ var objTxt='Tria un tema i explora el laboratori tocant tot el que vegis.';
+ for(var oi=0;oi<OBJ.length;oi++){ if(t.indexOf(OBJ[oi][0])>=0){ objTxt=OBJ[oi][1]; break; } }
+ var addObj=function(){ if(!document.body||document.getElementById('mlObj')) return; var d=document.createElement('div'); d.id='mlObj'; d.setAttribute('role','status');
+  var sp=document.createElement('span'); sp.innerHTML='🎯 <b>Objectiu:</b> '; sp.appendChild(document.createTextNode(objTxt)); d.appendChild(sp);
+  var x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.title='Amaga l\'objectiu'; x.setAttribute('aria-label','Amaga l\'objectiu'); x.onclick=function(){ d.remove(); }; d.appendChild(x);
+  document.body.appendChild(d);
+  setTimeout(function(){ if(d.isConnected){ d.style.transition='opacity .6s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },700); } },20000); };
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addObj); else addObj();
+ /* --- cercador per a llistes llargues del panell (.leg amb 7+ botons): només filtra la vista, no toca l'estat del lab --- */
+ var wireSearch=function(leg){ if(leg.__mlS) return; if(leg.querySelectorAll('button').length<7) return; leg.__mlS=1;
+  var inp=document.createElement('input'); inp.type='search'; inp.className='mlSearch'; inp.placeholder='🔍 Cerca a la llista…'; inp.setAttribute('aria-label','Cerca a la llista');
+  var none=document.createElement('p'); none.className='mlNone'; none.textContent='Cap resultat: prova amb una altra paraula.'; none.style.display='none';
+  leg.parentNode.insertBefore(inp,leg); leg.parentNode.insertBefore(none,leg);
+  inp.addEventListener('input',function(){ var q=inp.value.trim().toLowerCase(), vis=0; leg.querySelectorAll('button').forEach(function(b){ var ok=!q||b.textContent.toLowerCase().indexOf(q)>=0; b.style.display=ok?'':'none'; if(ok) vis++; }); none.style.display=vis?'none':''; });
+  inp.addEventListener('keydown',function(e){ e.stopPropagation(); }); };
+ var scanLegs=function(){ document.querySelectorAll('.leg').forEach(wireSearch); };
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',scanLegs); else scanLegs();
+ var mo=new MutationObserver(function(){ scanLegs(); });
+ var startObs=function(){ if(document.body) mo.observe(document.body,{childList:true,subtree:true}); };
+ if(document.body) startObs(); else document.addEventListener('DOMContentLoaded',startObs);
  /* --- mode lleuger --- */
  var pref=null; try{ pref=localStorage.getItem('mlLitePref'); if(!pref&&localStorage.getItem('mlLite')==='1') pref='on'; if(!pref&&localStorage.getItem('mlLiteNo')==='1') pref='off'; }catch(e){}
  var lite=pref==='on', auto=false;
@@ -1440,7 +1472,7 @@ const P=$('#panel .pbody');
 function subtabs(list,cur,cb){ const d=document.createElement('div'); d.className='sub'; list.forEach(([k,ico,n])=>{const b=document.createElement('button'); b.innerHTML=`<b>${ico}</b>${n}`; b.classList.toggle('on',k===cur); b.onclick=()=>cb(k); d.appendChild(b);}); return d; }
 function quiz(list){ const box=document.createElement('div'); box.className='sbox'; box.innerHTML='<p class="h">Comprova-ho</p>';
   list.forEach(([q,opts,ok])=>{const d=document.createElement('div');d.className='q';d.innerHTML='<p></p>';d.querySelector('p').textContent=q;const fb=document.createElement('div');fb.className='fb';
-    opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.classList.remove('ok','ko'));b.classList.add(i===ok?'ok':'ko');fb.textContent=i===ok?'Molt bé!':'Torna-ho a provar.';fb.style.color=i===ok?'var(--li)':'var(--rd)';};d.appendChild(b);});d.appendChild(fb);box.appendChild(d);}); return box; }
+    let tries=0,done=false;opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-label','Resposta: '+o);b.onclick=()=>{if(done)return;if(i===ok){done=true;d.querySelectorAll('button').forEach(x=>{x.classList.remove('ko');x.disabled=true;});b.classList.add('ok');fb.textContent=tries?'Ara sí! Molt bé.':'Molt bé!';fb.style.color='var(--li)';}else{tries++;b.classList.add('ko');b.disabled=true;if(tries>=2){done=true;const cb=d.querySelectorAll('button')[ok];cb.classList.add('ok');d.querySelectorAll('button').forEach(x=>x.disabled=true);fb.textContent='La resposta era «'+opts[ok]+'». Fixa-t\'hi per a la propera.';fb.style.color='var(--ye)';}else{fb.textContent='Gairebé… et queda un intent.';fb.style.color='var(--ye)';}}};d.appendChild(b);});d.appendChild(fb);box.appendChild(d);}); return box; }
 function html(s){ const d=document.createElement('div'); d.innerHTML=s; return d; }
 function climogram(cl,w=330){ const C=CLIM[cl], W=w,H=170,l=34,r=34,t=14,b=24, iw=W-l-r, ih=H-t-b; const pmax=Math.max(100,Math.ceil(Math.max(...C.P)/50)*50), tmin=Math.min(-30,Math.floor(Math.min(...C.T)/10)*10), tmax=40;
   const bx=i=>l+iw*(i+.5)/12, py=v=>t+ih*(1-v/pmax), ty=v=>t+ih*(1-(v-tmin)/(tmax-tmin));
